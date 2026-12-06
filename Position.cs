@@ -1,6 +1,6 @@
 ﻿namespace AI_lab1
 {
-	class Position // класс ИГРОВОЕ ПОЛЕ
+	static class Position // класс ИГРОВОЕ ПОЛЕ
 	{
 		public static int NRows, NCols; // размеры
 		public static FieldType[,] Cells; // само поле
