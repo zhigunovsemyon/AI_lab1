@@ -31,16 +31,16 @@ namespace AI_lab1
             string[] splitter = row.Split(' ');
             for (int j = 0; j < Position.NCols; j++)
             {
-                if (splitter[j] == "0") Position.Cells[i, j] = FieldType.forbidden;
-                if (splitter[j] == "1") Position.Cells[i, j] = FieldType.usual;
+                if (splitter[j] == "0") Position.Cells[i, j] = FieldType.Forbidden;
+                if (splitter[j] == "1") Position.Cells[i, j] = FieldType.Usual;
                 if (splitter[j] == "2")
                 { 
-                    Position.Cells[i, j] = FieldType.aim;
+                    Position.Cells[i, j] = FieldType.Aim;
                     Position.NAim++; // счётчик количества красных клеток
                 }
                 if (splitter[j] == "3")
                 {
-                    Position.Cells[i, j] = FieldType.usual;
+                    Position.Cells[i, j] = FieldType.Usual;
                     Initial_i.Add(i);
                     Initial_j.Add(j);
                 }
@@ -205,7 +205,7 @@ namespace AI_lab1
 
         Color GetColor(FieldType cell) // определить цвет по типу клетки поля!
         {
-            if (cell == FieldType.usual) return Color.Red;
+            if (cell == FieldType.Usual) return Color.Red;
             return Color.Yellow;
         }
 
@@ -220,7 +220,7 @@ namespace AI_lab1
                     int cur_x_top = (int)((double)x_top + (double)(0.707 * sq_width * i) + (double)(j * sq_width));
                     int cur_y_top = (int)((double)y_top + 0.707 * (double)(i * sq_width));
 
-                    if (Position.Cells[i, j] != FieldType.forbidden)
+                    if (Position.Cells[i, j] != FieldType.Forbidden)
                     {
                         DrawMegaCube(cur_x_top, cur_y_top, sq_width, g, GetColor(Position.Cells[i, j]),
                             Color.Pink);
@@ -297,30 +297,6 @@ namespace AI_lab1
         private void btnDFS_Click(object sender, EventArgs e)
         {
             OnSolve(false);
-        }
-    }
-
-    class Meryalka
-    {
-        public int NIter;
-
-        // макс. суммарная длина списков
-        public int MaxSumLen;
-
-        // число вершин в списке открытых вершин - 
-        // максимальное и в конце поиска
-        public int MaxO, EndO;
-
-        public Meryalka()
-        {
-            NIter = MaxSumLen = MaxO = EndO = 0;
-        }
-
-        public override string ToString()
-        {
-            return string.Format("Nитераций = {0}, Мax длина О за историю поиска = {1}, " +
-                "О в конце поиска = {2}, Макс. O + C за историю поиска = {3}",
-                NIter, MaxO, EndO, MaxSumLen);
         }
     }
 }
