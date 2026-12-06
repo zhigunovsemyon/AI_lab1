@@ -12,8 +12,8 @@ namespace AI_lab1
 
 
 		// поиск заданного состояния в списке
-		public bool FindState (State ForSearch)
-			=> _states.Any((s) => s.EqualWith(ForSearch));
+		public bool FindState (State forSearch)
+			=> _states.Any((s) => s.EqualWith(forSearch));
 
 
 		// добавление в хвост списка
@@ -40,26 +40,26 @@ namespace AI_lab1
 		}
 
 		// добавление начального состояния в список
-		public void InitList (State Initial)
+		public void InitList (State initial)
 		{
-			_states.Add(Initial.GetCopy());
+			_states.Add(initial.GetCopy());
 			_prev.Add(-1);
 		}
 
 		// получение пройденного пути из списка закрытых вершин
-		public static StateList GetStateSpisok (StateList Closed, PointedState PS)
+		public static StateList GetStateSpisok (StateList closed, PointedState ps)
 		{
 			var solution = new StateList();
 
 			// добавляем в список финальное состояние
-			solution.AddToList(PS.S, PS.pointer);
-			int pv = PS.pointer;
+			solution.AddToList(ps.S, ps.pointer);
+			int pv = ps.pointer;
 
 			/* добавляем прочие состояния, используя указатели (в итоге
 			первый элемент списка - финальное состояние, последний - начальное) */
 			while (pv != -1) {
-				solution.AddToList(Closed._states[pv], Closed._prev[pv]);
-				pv = Closed._prev[pv];
+				solution.AddToList(closed._states[pv], closed._prev[pv]);
+				pv = closed._prev[pv];
 			}
 
 			return solution;

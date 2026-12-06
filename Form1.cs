@@ -12,8 +12,12 @@ namespace AI_lab1
 {
 	public partial class Form1 : Form
 	{
-		MegaSkafff Initial = null; // начальная позиция шкафа (загружается из файла задачи)
-		int cur_state = -1; // текущее отображаемое состояние (-1 - ничего не нужно отображать)
+		// начальная позиция шкафа (загружается из файла задачи)
+		private MegaSkafff _initial = null;
+
+		// TODO: возможно заменить енумом
+		// текущее отображаемое состояние (-1 - ничего не нужно отображать)
+		int _curState = -1;
 
 		// для сбора данных о нахождении шкафа при чтении исходного состояния
 		List<int> Initial_i, Initial_j;
@@ -23,6 +27,8 @@ namespace AI_lab1
 		public Form1 ()
 		{
 			InitializeComponent();
+
+			// TODO: отказаться от picState нельзя, возможно просто убрать эту линию
 			picState.BackgroundImage = Image.FromFile("bg.png");
 		}
 
@@ -51,9 +57,9 @@ namespace AI_lab1
 			}
 		}
 
-		void ReadTask (string FileName) // чтение самой задачи
+		void ReadTask (string fileName) // чтение самой задачи
 		{
-			string[] recs = File.ReadAllLines(FileName, Encoding.Default);
+			string[] recs = File.ReadAllLines(fileName, Encoding.Default);
 			Position.NRows = recs.Length;
 			Position.NCols = (recs[0].Length + 1) / 2;
 			Position.Cells = new FieldType[Position.NRows, Position.NCols];
@@ -66,26 +72,23 @@ namespace AI_lab1
 			}
 
 			ObjOrient orient = ObjOrient.Fallen;
-			if (Initial_i.Count == 2) // если шкаф занимает 2 клетки, ориентация точно не "лежачая"
-			{
+			// если шкаф занимает 2 клетки, ориентация точно не "лежачая"
+			if (Initial_i.Count == 2) {
 				// если все координаты i совпадают, ориентация "слева направо"
-				if (Initial_i.Min() == Initial_i.Max()) {
-					orient = ObjOrient.LeftToRight;
-				}
-				else {
-					orient = ObjOrient.ForwardToBehind;
-				}
+				orient = (Initial_i.Min() == Initial_i.Max())
+					? ObjOrient.LeftToRight
+					: ObjOrient.ForwardToBehind;
 			}
 
-			Initial = new MegaSkafff(Initial_i.Min(), Initial_j.Min(), orient);
+			_initial = new MegaSkafff(Initial_i.Min(), Initial_j.Min(), orient);
 		}
 
 		// для обновления статистики в конце итерации
-		void UpdateStatist (Meryalka m, StateList Opened, StateList Closed)
+		private static void UpdateStatist (Meryalka m, StateList opened, StateList closed)
 		{
 			m.NIter++;
-			m.MaxO = Math.Max(m.MaxO, Opened.S.Count);
-			m.MaxSumLen = Math.Max(m.MaxSumLen, Opened.S.Count + Closed.S.Count);
+			m.MaxO = Math.Max(m.MaxO, opened.S.Count);
+			m.MaxSumLen = Math.Max(m.MaxSumLen, opened.S.Count + closed.S.Count);
 		}
 
 		// неинформированный поиск
@@ -95,7 +98,7 @@ namespace AI_lab1
 			var opened = new StateList();
 			var closed = new StateList();
 
-			State temp = new State(Initial);
+			State temp = new State(_initial);
 			opened.InitList(temp);
 
 			Meryalka m = new Meryalka();
@@ -103,44 +106,46 @@ namespace AI_lab1
 			// пока список открытых вершин не опустел
 			while (!opened.IsEmpty()) {
 				// прочитать и удалить один элемент из списка открытых вершин
-				PointedState PS = opened.Extract(BFS);
+				PointedState ps = opened.Extract(BFS);
 
 				// если этот элемент - финальное состояние, решение найдено
-				if (PS.S.StateIsFinal() == true) {
+				if (ps.S.StateIsFinal() == true) {
 					m.EndO = opened.S.Count;
-					Solution = StateList.GetStateSpisok(closed, PS);
+					Solution = StateList.GetStateSpisok(closed, ps);
 					return m;
 				}
 
 				// добавить проверенное состояние в список закрытых
-				closed.AddToList(PS.S, PS.pointer);
+				closed.AddToList(ps.S, ps.pointer);
 
 				// порождение новых состояний - пытаемся сделать всевозможные ходы из данного состояния
 				for (int direction = 0; direction <= 3; direction++) {
-					temp = PS.S.GetNewState(direction);
+					temp = ps.S.GetNewState(direction);
 
-					// если ход в направлении direction был допустимым
-					if (temp != null) {
-						bool fg = true;
+					// если ход в направлении direction был не допустимым
+					if (temp == null) {
+						continue;
+					}
 
-						// есть ли вершина в списке закрытых?
-						if (closed.FindState(temp) == true) {
+					bool fg = true;
+
+					// есть ли вершина в списке закрытых?
+					if (closed.FindState(temp) == true) {
+						fg = false;
+					}
+
+					// есть ли вершина в списке открытых?
+					if (fg == true) {
+						if (opened.FindState(temp) == true) {
 							fg = false;
 						}
+					}
 
-						// есть ли вершина в списке открытых?
-						if (fg == true) {
-							if (opened.FindState(temp) == true) {
-								fg = false;
-							}
-						}
-
-						if (fg == true) {
-							/* в список открытых вершин помещаются вершины,
+					if (fg == true) {
+						/* в список открытых вершин помещаются вершины,
 							* которых нет в списках открытых и закрытых вершин */
-							int prev = closed.S.Count - 1;
-							opened.AddToList(temp, prev);
-						}
+						int prev = closed.S.Count - 1;
+						opened.AddToList(temp, prev);
 					}
 				}
 
@@ -163,7 +168,7 @@ namespace AI_lab1
 		}
 
 		// партизанская отрисовка куба
-		void DrawMegaCube (int x0, int y0, int w, Graphics g, Color CTop, Color CRemained)
+		private static void DrawMegaCube (int x0, int y0, int w, Graphics g, Color CTop, Color CRemained)
 		{
 			PointF[] points = new PointF[8];
 
@@ -230,15 +235,16 @@ namespace AI_lab1
 			for (int i = 0; i < Position.NRows; i++) {
 				for (int j = Position.NCols - 1; j >= 0; j--) {
 					// координаты опорной вершины куба на 2D устройстве
-					int cur_x_top = (int)((double)x_top + (double)(0.707 * sq_width * i) +
-								(double)(j * sq_width));
+					int cur_x_top = (int)((double)x_top + (double)(0.707 * sq_width * i) + (double)(j * sq_width));
 					int cur_y_top = (int)((double)y_top + 0.707 * (double)(i * sq_width));
 
-					if (Position.Cells[i, j] != FieldType.Forbidden) {
-						DrawMegaCube(cur_x_top, cur_y_top, sq_width, g,
-							GetColor(Position.Cells[i, j]),
-							Color.Pink);
+					if (Position.Cells[i, j] == FieldType.Forbidden) {
+						continue;
 					}
+
+					DrawMegaCube(cur_x_top, cur_y_top, sq_width, g,
+						GetColor(Position.Cells[i, j]),
+						Color.Pink);
 				}
 			}
 
@@ -260,16 +266,16 @@ namespace AI_lab1
 		private void picState_Paint (object sender, PaintEventArgs e)
 		{
 			const int w = 20;
-			switch (cur_state) {
+			switch (_curState) {
 			case -1:
 				return; // если ничего не нужно показывать
 			// если решение не найдено
 			case -2:
-				DrawState(Initial, 5, 90, w, e.Graphics); // начальная позиция
+				DrawState(_initial, 5, 90, w, e.Graphics); // начальная позиция
 				return;
 			default:
 				// если решение найдено - показать текущее состояние
-				DrawState(Solution.S[cur_state].GetObjPos(), 5, 90, w, e.Graphics);
+				DrawState(Solution.S[_curState].GetObjPos(), 5, 90, w, e.Graphics);
 				break;
 			}
 		}
@@ -279,11 +285,11 @@ namespace AI_lab1
 			picState.Refresh(); // показываем текущее состояние
 
 			// переходим к следующему состоянию
-			cur_state--;
+			_curState--;
 
 			// если следующего нет - к начальному
-			if (cur_state == -1) {
-				cur_state = Solution.S.Count - 1;
+			if (_curState == -1) {
+				_curState = Solution.S.Count - 1;
 			}
 		}
 
@@ -291,13 +297,13 @@ namespace AI_lab1
 		{
 			string fileName = "level" + ((int)numericUpDown1.Value).ToString() + ".txt";
 
-			cur_state = -1;
+			_curState = -1;
 			picState.Refresh();
 
 			ReadTask(fileName); // читаем задачу
 			Meryalka m = StupidSearch(BFS); // ищем решение
 
-			cur_state = Solution.S.Count - 1; // назначаем отображаемое состояние
+			_curState = Solution.S.Count - 1; // назначаем отображаемое состояние
 			picState.Refresh();
 
 			txtResults.Text = (BFS) ? "Поиск в ширину" : "Поиск в глубину";
