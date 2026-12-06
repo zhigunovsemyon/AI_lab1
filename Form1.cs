@@ -29,7 +29,7 @@ namespace AI_lab1
 			InitializeComponent();
 
 			// TODO: отказаться от picState нельзя, возможно просто убрать эту линию
-			picState.BackgroundImage = Image.FromFile("bg.png");
+			//picState.BackgroundImage = Image.FromFile("bg.png");
 		}
 
 		void GetRow (string row, int i) // распарсивание данных об i-ой строке игрового поля
@@ -109,44 +109,38 @@ namespace AI_lab1
 				PointedState ps = opened.Extract(BFS);
 
 				// если этот элемент - финальное состояние, решение найдено
-				if (ps.S.StateIsFinal() == true) {
+				if (ps.State.StateIsFinal() == true) {
 					m.EndO = opened.S.Count;
 					Solution = StateList.GetStateSpisok(closed, ps);
 					return m;
 				}
 
 				// добавить проверенное состояние в список закрытых
-				closed.AddToList(ps.S, ps.pointer);
+				closed.AddToList(ps.State, ps.Pointer);
 
 				// порождение новых состояний - пытаемся сделать всевозможные ходы из данного состояния
 				for (int direction = 0; direction <= 3; direction++) {
-					temp = ps.S.GetNewState(direction);
+					temp = ps.State.GetNewState(direction);
 
 					// если ход в направлении direction был не допустимым
 					if (temp == null) {
 						continue;
 					}
 
-					bool fg = true;
-
 					// есть ли вершина в списке закрытых?
-					if (closed.FindState(temp) == true) {
-						fg = false;
+					if (closed.FindState(temp)) {
+						continue;
 					}
 
 					// есть ли вершина в списке открытых?
-					if (fg == true) {
-						if (opened.FindState(temp) == true) {
-							fg = false;
-						}
+					if (opened.FindState(temp)) {
+						continue;
 					}
 
-					if (fg == true) {
-						/* в список открытых вершин помещаются вершины,
-							* которых нет в списках открытых и закрытых вершин */
-						int prev = closed.S.Count - 1;
-						opened.AddToList(temp, prev);
-					}
+					/* в список открытых вершин помещаются вершины,
+					* которых нет в списках открытых и закрытых вершин */
+					int prev = closed.S.Count - 1;
+					opened.AddToList(temp, prev);
 				}
 
 				// обновление мерялки

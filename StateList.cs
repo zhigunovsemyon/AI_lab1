@@ -52,8 +52,8 @@ namespace AI_lab1
 			var solution = new StateList();
 
 			// добавляем в список финальное состояние
-			solution.AddToList(ps.S, ps.pointer);
-			int pv = ps.pointer;
+			solution.AddToList(ps.State, ps.Pointer);
+			int pv = ps.Pointer;
 
 			/* добавляем прочие состояния, используя указатели (в итоге
 			первый элемент списка - финальное состояние, последний - начальное) */

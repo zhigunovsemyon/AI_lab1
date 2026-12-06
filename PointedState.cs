@@ -2,12 +2,12 @@
 {
 	class PointedState // СОСТОЯНИЕ + УКАЗАТЕЛЬ (понадобится для работы со списками состояний)
 	{
-		public State S;
-		public int pointer;
-		public PointedState(State St, int pointer)
+		public readonly State State;
+		public readonly int Pointer;
+		public PointedState(State state, int pointer)
 		{
-			this.pointer = pointer;
-			this.S = St.GetCopy();
+			Pointer = pointer;
+			State = state.GetCopy();
 		}
 	}
 }

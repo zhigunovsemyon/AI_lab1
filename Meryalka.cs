@@ -2,25 +2,21 @@
 {
 	class Meryalka
 	{
-		public int NIter;
+		public int NIter = 0;
 
 		// макс. суммарная длина списков
-		public int MaxSumLen;
+		public int MaxSumLen = 0;
 
-		// число вершин в списке открытых вершин - 
+		// число вершин в списке открытых вершин -
 		// максимальное и в конце поиска
-		public int MaxO, EndO;
+		public int MaxO = 0, EndO = 0;
 
 		public Meryalka()
 		{
-			NIter = MaxSumLen = MaxO = EndO = 0;
 		}
 
 		public override string ToString()
-		{
-			return string.Format("Nитераций = {0}, Мax длина О за историю поиска = {1}, " +
-						"О в конце поиска = {2}, Макс. O + C за историю поиска = {3}",
-				NIter, MaxO, EndO, MaxSumLen);
-		}
+			=> $"Nитераций = {NIter}, Мax длина О за историю поиска = {MaxO}, " +
+			$"О в конце поиска = {EndO}, Макс. O + C за историю поиска = {MaxSumLen}";
 	}
 }

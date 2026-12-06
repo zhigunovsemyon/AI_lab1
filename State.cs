@@ -28,7 +28,7 @@ namespace AI_lab1
 		{
 			var nextState = new State(_objPos);
 			nextState._objPos.MakeMove(direction); // делаем ход
-			return (Position.BadPosition(nextState._objPos) == true)
+			return (Position.BadPosition(nextState._objPos))
 				? null // если это некорректный ход
 				: nextState;
 		}
