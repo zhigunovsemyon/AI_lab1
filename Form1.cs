@@ -27,9 +27,6 @@ namespace AI_lab1
 		public Form1 ()
 		{
 			InitializeComponent();
-
-			// TODO: отказаться от picState нельзя, возможно просто убрать эту линию
-			//picState.BackgroundImage = Image.FromFile("bg.png");
 		}
 
 		void GetRow (string row, int i) // распарсивание данных об i-ой строке игрового поля
