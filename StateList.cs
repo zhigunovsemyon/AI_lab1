@@ -5,19 +5,22 @@ namespace AI_lab1
 {
 	class StateList // СПИСОК СОСТОЯНИЙ
 	{
-		public List<State> S = new List<State>(); // состояния
-		public List<int> Prev = new List<int>(); // указатели
+		private readonly List<int> _prev = new List<int>(); // указатели
+
+		private readonly List<State> _states = new List<State>(); // состояния
+		public IReadOnlyList<State> S => _states;
+
 
 		// поиск заданного состояния в списке
 		public bool FindState (State ForSearch)
-			=> this.S.Any((s) => s.EqualWith(ForSearch));
+			=> _states.Any((s) => s.EqualWith(ForSearch));
 
 
 		// добавление в хвост списка
-		public void AddToList (State St, int prev)
+		public void AddToList (State state, int prev)
 		{
-			this.S.Add(St.GetCopy());
-			this.Prev.Add(prev);
+			_states.Add(state.GetCopy());
+			_prev.Add(prev);
 		}
 
 		// чтение одного состояния с извлечением
@@ -29,18 +32,18 @@ namespace AI_lab1
 
 			// BFS = взять с противостоящей добавлению стороны,
 			// DFS = с той же
-			int index = (BFS) ? 0 : (S.Count - 1);
-			PointedState ps = new PointedState(this.S[index], this.Prev[index]);
-			S.RemoveAt(index);
-			Prev.RemoveAt(index);
+			int index = (BFS) ? 0 : (_states.Count - 1);
+			PointedState ps = new PointedState(_states[index], _prev[index]);
+			_states.RemoveAt(index);
+			_prev.RemoveAt(index);
 			return ps;
 		}
 
 		// добавление начального состояния в список
 		public void InitList (State Initial)
 		{
-			this.S.Add(Initial.GetCopy());
-			this.Prev.Add(-1);
+			_states.Add(Initial.GetCopy());
+			_prev.Add(-1);
 		}
 
 		// получение пройденного пути из списка закрытых вершин
@@ -55,14 +58,14 @@ namespace AI_lab1
 			/* добавляем прочие состояния, используя указатели (в итоге
 			первый элемент списка - финальное состояние, последний - начальное) */
 			while (pv != -1) {
-				solution.AddToList(Closed.S[pv], Closed.Prev[pv]);
-				pv = Closed.Prev[pv];
+				solution.AddToList(Closed._states[pv], Closed._prev[pv]);
+				pv = Closed._prev[pv];
 			}
 
 			return solution;
 		}
 
 		// является ли список пустым?
-		public bool IsEmpty () => (this.S.Count == 0);
+		public bool IsEmpty () => (_states.Count == 0);
 	}
 }

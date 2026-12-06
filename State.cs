@@ -5,44 +5,35 @@ using System.Text;
 namespace AI_lab1
 {
 	class State // класс СОСТОЯНИЕ
-    {
-        private MegaSkafff ObjPos; // текущая позиция шкафа
+	{
+		private readonly MegaSkafff _objPos; // текущая позиция шкафа
 
-        // конструктор (используется для начального состояния)
-        public State(MegaSkafff ObjPos)
-        {
-            this.ObjPos = ObjPos.GetCopy();
-        }
+		// конструктор (используется для начального состояния)
+		public State (MegaSkafff objPos)
+		{
+			_objPos = objPos.GetCopy();
+		}
 
-        // являются ли два состояния одинаковыми?
-        public bool EqualWith(State Second)
-        {
-            return this.ObjPos.EqualWith(Second.ObjPos);
-        }
+		// являются ли два состояния одинаковыми?
+		public bool EqualWith (State other) => _objPos.EqualWith(other._objPos);
 
-        // является ли состояние конечным?
-        public bool StateIsFinal()
-        {
-            return Position.FinalPosition(ObjPos);
-        }
+		// является ли состояние конечным?
+		public bool StateIsFinal () => Position.FinalPosition(_objPos);
 
-        public State GetCopy() // клонирование
-        {
-            State NewState = new State(this.ObjPos);
-            return NewState;
-        }
+		// клонирование
+		public State GetCopy () => new State(this._objPos);
 
-        // сгенерировать новое состояние путём движения в направлении direction
-        public State GetNewState(int direction)
-        {
-            State NextState = new State(ObjPos);
-            NextState.ObjPos.MakeMove(direction); // делаем ход
-            if (Position.BadPosition(NextState.ObjPos) == true) return null; // если это некорректный ход
+		// сгенерировать новое состояние путём движения в направлении direction
+		public State GetNewState (int direction)
+		{
+			var nextState = new State(_objPos);
+			nextState._objPos.MakeMove(direction); // делаем ход
+			return (Position.BadPosition(nextState._objPos) == true)
+				? null // если это некорректный ход
+				: nextState;
+		}
 
-            return NextState;
-        }
-
-        // доступ к полю ObjPos для прикладного программиста
-        public MegaSkafff GetObjPos() { return this.ObjPos.GetCopy(); }
-    }
+		// доступ к полю ObjPos для прикладного программиста
+		public MegaSkafff GetObjPos () => this._objPos.GetCopy();
+	}
 }

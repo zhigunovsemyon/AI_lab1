@@ -2,8 +2,8 @@
 {
 	enum ObjOrient // ориентация шкафа
 	{
-		leftToRight, // слева направо
-		forwardToBehind, // противоположная первой
-		fallen // лежит 4 квадратами
+		LeftToRight, // слева направо
+		ForwardToBehind, // противоположная первой
+		Fallen // лежит 4 квадратами
 	}
 }

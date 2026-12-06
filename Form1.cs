@@ -10,293 +10,312 @@ using System.IO;
 
 namespace AI_lab1
 {
-    public partial class Form1 : Form
-    {
-        MegaSkafff Initial = null; // начальная позиция шкафа (загружается из файла задачи)
-        int cur_state = -1; // текущее отображаемое состояние (-1 - ничего не нужно отображать)
+	public partial class Form1 : Form
+	{
+		MegaSkafff Initial = null; // начальная позиция шкафа (загружается из файла задачи)
+		int cur_state = -1; // текущее отображаемое состояние (-1 - ничего не нужно отображать)
 
-        // для сбора данных о нахождении шкафа при чтении исходного состояния
-        List<int> Initial_i, Initial_j;
+		// для сбора данных о нахождении шкафа при чтении исходного состояния
+		List<int> Initial_i, Initial_j;
 
-        StateList Solution = new StateList(); // для хранения решения
+		StateList Solution = new StateList(); // для хранения решения
 
-        public Form1()
-        {
-            InitializeComponent();
-            picState.BackgroundImage = Image.FromFile("bg.png");
-        }
+		public Form1 ()
+		{
+			InitializeComponent();
+			picState.BackgroundImage = Image.FromFile("bg.png");
+		}
 
-        void GetRow(string row, int i) // распарсивание данных об i-ой строке игрового поля
-        {
-            string[] splitter = row.Split(' ');
-            for (int j = 0; j < Position.NCols; j++)
-            {
-                if (splitter[j] == "0") Position.Cells[i, j] = FieldType.Forbidden;
-                if (splitter[j] == "1") Position.Cells[i, j] = FieldType.Usual;
-                if (splitter[j] == "2")
-                { 
-                    Position.Cells[i, j] = FieldType.Aim;
-                    Position.NAim++; // счётчик количества красных клеток
-                }
-                if (splitter[j] == "3")
-                {
-                    Position.Cells[i, j] = FieldType.Usual;
-                    Initial_i.Add(i);
-                    Initial_j.Add(j);
-                }
-            }
-        }
+		void GetRow (string row, int i) // распарсивание данных об i-ой строке игрового поля
+		{
+			string[] splitter = row.Split(' ');
+			for (int j = 0; j < Position.NCols; j++) {
+				if (splitter[j] == "0") {
+					Position.Cells[i, j] = FieldType.Forbidden;
+				}
 
-        void ReadTask(string FileName) // чтение самой задачи
-        {
-            string [] recs = File.ReadAllLines(FileName, Encoding.Default);
-            Position.NRows = recs.Length;
-            Position.NCols = (recs[0].Length + 1) / 2;
-            Position.Cells = new FieldType[Position.NRows, Position.NCols];
-            Position.NAim = 0;
+				if (splitter[j] == "1") {
+					Position.Cells[i, j] = FieldType.Usual;
+				}
 
-            Initial_i = new List<int>();
-            Initial_j = new List<int>();
-            for (int i = 0; i < Position.NRows; i++)
-                GetRow(recs[i], i);
+				if (splitter[j] == "2") {
+					Position.Cells[i, j] = FieldType.Aim;
+					Position.NAim++; // счётчик количества красных клеток
+				}
 
-            ObjOrient orient = ObjOrient.fallen;
-            if (Initial_i.Count == 2) // если шкаф занимает 2 клетки, ориентация точно не "лежачая"
-            {
-                // если все координаты i совпадают, ориентация "слева направо"
-                if (Initial_i.Min() == Initial_i.Max())
-                    orient = ObjOrient.leftToRight;
-                else orient = ObjOrient.forwardToBehind;
-            }
-            Initial = new MegaSkafff(Initial_i.Min(), Initial_j.Min(), orient);
-        }
+				if (splitter[j] == "3") {
+					Position.Cells[i, j] = FieldType.Usual;
+					Initial_i.Add(i);
+					Initial_j.Add(j);
+				}
+			}
+		}
 
-        // для обновления статистики в конце итерации
-        void UpdateStatist(Meryalka m, StateList Opened, StateList Closed)
-        {
-            m.NIter++;
-            m.MaxO = Math.Max(m.MaxO, Opened.S.Count);
-            m.MaxSumLen = Math.Max(m.MaxSumLen, Opened.S.Count + Closed.S.Count);
-        }
+		void ReadTask (string FileName) // чтение самой задачи
+		{
+			string[] recs = File.ReadAllLines(FileName, Encoding.Default);
+			Position.NRows = recs.Length;
+			Position.NCols = (recs[0].Length + 1) / 2;
+			Position.Cells = new FieldType[Position.NRows, Position.NCols];
+			Position.NAim = 0;
 
-        // неинформированный поиск
-        Meryalka StupidSearch(bool BFS) // false для поиска в глубину
-        {
-            // множества открытых и закрытых вершин
-            StateList Opened = new StateList();
-            StateList Closed = new StateList();
+			Initial_i = new List<int>();
+			Initial_j = new List<int>();
+			for (int i = 0; i < Position.NRows; i++) {
+				GetRow(recs[i], i);
+			}
 
-            State Temp = new State(Initial);
-            Opened.InitList(Temp);
+			ObjOrient orient = ObjOrient.Fallen;
+			if (Initial_i.Count == 2) // если шкаф занимает 2 клетки, ориентация точно не "лежачая"
+			{
+				// если все координаты i совпадают, ориентация "слева направо"
+				if (Initial_i.Min() == Initial_i.Max()) {
+					orient = ObjOrient.LeftToRight;
+				}
+				else {
+					orient = ObjOrient.ForwardToBehind;
+				}
+			}
 
-            Meryalka m = new Meryalka();
+			Initial = new MegaSkafff(Initial_i.Min(), Initial_j.Min(), orient);
+		}
 
-            // пока список открытых вершин не опустел
-            while (!Opened.IsEmpty())
-            {
-                // прочитать и удалить один элемент из списка открытых вершин
-                PointedState PS = Opened.Extract(BFS);
+		// для обновления статистики в конце итерации
+		void UpdateStatist (Meryalka m, StateList Opened, StateList Closed)
+		{
+			m.NIter++;
+			m.MaxO = Math.Max(m.MaxO, Opened.S.Count);
+			m.MaxSumLen = Math.Max(m.MaxSumLen, Opened.S.Count + Closed.S.Count);
+		}
 
-                // если этот элемент - финальное состояние, решение найдено
-                if (PS.S.StateIsFinal() == true)
-                {
-                    m.EndO = Opened.S.Count;
-                    Solution = StateList.GetStateSpisok(Closed, PS);
-                    return m;
-                }
+		// неинформированный поиск
+		Meryalka StupidSearch (bool BFS) // false для поиска в глубину
+		{
+			// множества открытых и закрытых вершин
+			var opened = new StateList();
+			var closed = new StateList();
 
-                // добавить проверенное состояние в список закрытых
-                Closed.AddToList(PS.S, PS.pointer);
+			State temp = new State(Initial);
+			opened.InitList(temp);
 
-                // порождение новых состояний - пытаемся сделать всевозможные ходы из данного состояния
-                for (int direction = 0; direction <= 3; direction++)
-                {
-                    Temp = PS.S.GetNewState(direction);
+			Meryalka m = new Meryalka();
 
-                    if (Temp != null) // если ход в направлении direction был допустимым
-                    {
-                        bool fg = true;
+			// пока список открытых вершин не опустел
+			while (!opened.IsEmpty()) {
+				// прочитать и удалить один элемент из списка открытых вершин
+				PointedState PS = opened.Extract(BFS);
 
-                        // есть ли вершина в списке закрытых?
-                        if (Closed.FindState(Temp) == true) fg = false;
+				// если этот элемент - финальное состояние, решение найдено
+				if (PS.S.StateIsFinal() == true) {
+					m.EndO = opened.S.Count;
+					Solution = StateList.GetStateSpisok(closed, PS);
+					return m;
+				}
 
-                        // есть ли вершина в списке открытых?
-                        if (fg == true)
-                            if (Opened.FindState(Temp) == true) fg = false;
+				// добавить проверенное состояние в список закрытых
+				closed.AddToList(PS.S, PS.pointer);
 
-                        if (fg == true)
-                        {
-                            /* в список открытых вершин помещаются вершины,
-                                * которых нет в списках открытых и закрытых вершин */
-                            int prev = Closed.S.Count - 1;
-                            Opened.AddToList(Temp, prev);
-                        }
-                    }
-                }
+				// порождение новых состояний - пытаемся сделать всевозможные ходы из данного состояния
+				for (int direction = 0; direction <= 3; direction++) {
+					temp = PS.S.GetNewState(direction);
 
-                // обновление мерялки
-                UpdateStatist(m, Opened, Closed);
-            }
+					// если ход в направлении direction был допустимым
+					if (temp != null) {
+						bool fg = true;
 
-            return null; // если решение не найдено
-        }
+						// есть ли вершина в списке закрытых?
+						if (closed.FindState(temp) == true) {
+							fg = false;
+						}
 
-        // выбрать 4 точки для построения 4-угольника
-        PointF[] Get4(PointF[] points, int i1, int i2, int i3, int i4)
-        {
-            PointF[] new_p = new PointF[4];
-            new_p[0] = points[i1];
-            new_p[1] = points[i2];
-            new_p[2] = points[i3];
-            new_p[3] = points[i4];
-            return new_p;
-        }
+						// есть ли вершина в списке открытых?
+						if (fg == true) {
+							if (opened.FindState(temp) == true) {
+								fg = false;
+							}
+						}
 
-        // партизанская отрисовка куба
-        void DrawMegaCube(int x0, int y0, int w, Graphics g, Color CTop, Color CRemained)
-        {
-            PointF [] points = new PointF[8];
+						if (fg == true) {
+							/* в список открытых вершин помещаются вершины,
+							* которых нет в списках открытых и закрытых вершин */
+							int prev = closed.S.Count - 1;
+							opened.AddToList(temp, prev);
+						}
+					}
+				}
 
-            // вычисляем, как должны располагаться нижние 4 вершины на 2D устройстве
-            points[0] = new PointF((float)x0, (float)y0);
-            points[1] = new PointF((float)(x0 + w), (float)y0);
-            points[2] = new PointF((float)(x0 + 0.707 * w), (float)(y0 + 0.707 * w));
-            points[3] = new PointF(points[2].X + (float)w, points[2].Y);
+				// обновление мерялки
+				UpdateStatist(m, opened, closed);
+			}
 
-            // вычисляем, как должны располагаться верхние 4 вершины на 2D устройстве
-            int i;
-            for (i = 0; i < 4; i++)
-                points[i + 4] = new PointF(points[i].X, points[i].Y - (float)w);
+			return null; // если решение не найдено
+		}
 
-            List <PointF[]> polygons = new List<PointF[]>(); // список видимых граней
-            polygons.Add(Get4(points, 0, 2, 6, 4)); // левая грань
-            polygons.Add(Get4(points, 3, 2, 6, 7)); // передняя грань
-            polygons.Add(Get4(points, 4, 5, 7, 6)); // верхняя грань
+		// выбрать 4 точки для построения 4-угольника
+		private static PointF[] Get4 (PointF[] points, int i1, int i2, int i3, int i4)
+		{
+			PointF[] newP = new PointF[4];
+			newP[0] = points[i1];
+			newP[1] = points[i2];
+			newP[2] = points[i3];
+			newP[3] = points[i4];
+			return newP;
+		}
 
-            // отрисовать грани как 4-угольники
-            Brush [] kist = { new SolidBrush(CRemained), new SolidBrush(CRemained), new SolidBrush(CTop)};
-            for (i = 0; i < 3; i++)
-            {
-                g.FillPolygon(kist[i], polygons[i]); // нарисовать 4-угольник
-                g.DrawPolygon(Pens.Black, polygons[i]); // выделить границы (рёбра куба)
-            }
-        }
+		// партизанская отрисовка куба
+		void DrawMegaCube (int x0, int y0, int w, Graphics g, Color CTop, Color CRemained)
+		{
+			PointF[] points = new PointF[8];
 
-        // отрисовать шкаф
-        void DrawGameObject(MegaSkafff GamObj, int x_top, int y_top, int sq_width, Graphics g)
-        {
-            List<int> spisok_coor = GamObj.GetCoords(); // получить список клеток, занимаемых шкафом
-            for (int num = 0; num < spisok_coor.Count; num += 2)
-            {
-                int i = spisok_coor[num], j = spisok_coor[num + 1];
+			// вычисляем, как должны располагаться нижние 4 вершины на 2D устройстве
+			points[0] = new PointF((float)x0, (float)y0);
+			points[1] = new PointF((float)(x0 + w), (float)y0);
+			points[2] = new PointF((float)(x0 + 0.707 * w), (float)(y0 + 0.707 * w));
+			points[3] = new PointF(points[2].X + (float)w, points[2].Y);
 
-                // координаты опорной вершины куба на 2D устройстве
-                int cur_x_top = (int)((double)x_top + (double)(0.707 * sq_width * i) + (double)(j * sq_width));
-                int cur_y_top = (int)((double)y_top + 0.707 * (double)(i * sq_width));
+			// вычисляем, как должны располагаться верхние 4 вершины на 2D устройстве
+			for (var i = 0; i < 4; i++) {
+				points[i + 4] = new PointF(points[i].X, points[i].Y - (float)w);
+			}
 
-                // рисуем куб
-                DrawMegaCube(cur_x_top, cur_y_top, sq_width, g, Color.Gray, Color.Gray);
+			// список видимых граней
+			List<PointF[]> polygons = new List<PointF[]>
+			{
+				Get4(points, 0, 2, 6, 4), // левая грань
+				Get4(points, 3, 2, 6, 7), // передняя грань
+				Get4(points, 4, 5, 7, 6) // верхняя грань
+			};
 
-                // если ориентация не "лежачая", сверху ещё куб, располагается выше на sq_width, чем нижний
-                if (GamObj.orient != ObjOrient.fallen)
-                    DrawMegaCube(cur_x_top, cur_y_top - sq_width, sq_width, g, Color.Gray, Color.Gray);
-            }
-        }
+			// отрисовать грани как 4-угольники
+			Brush[] kist = { new SolidBrush(CRemained), new SolidBrush(CRemained), new SolidBrush(CTop) };
+			for (var i = 0; i < 3; i++) {
+				g.FillPolygon(kist[i], polygons[i]); // нарисовать 4-угольник
+				g.DrawPolygon(Pens.Black, polygons[i]); // выделить границы (рёбра куба)
+			}
+		}
 
-        Color GetColor(FieldType cell) // определить цвет по типу клетки поля!
-        {
-            if (cell == FieldType.Usual) return Color.Red;
-            return Color.Yellow;
-        }
+		// отрисовать шкаф
+		void DrawGameObject (MegaSkafff GamObj, int x_top, int y_top, int sq_width, Graphics g)
+		{
+			List<int> spisok_coor = GamObj.GetCoords(); // получить список клеток, занимаемых шкафом
+			for (int num = 0; num < spisok_coor.Count; num += 2) {
+				int i = spisok_coor[num], j = spisok_coor[num + 1];
 
-        // отрисовка состояния
-        void DrawState(MegaSkafff GamObj, int x_top, int y_top, int sq_width, Graphics g)
-        {
-            // рисуем клетки игрового поля
-            for (int i = 0; i < Position.NRows; i++)
-                for (int j = Position.NCols - 1; j >= 0; j--)
-                {
-                    // координаты опорной вершины куба на 2D устройстве
-                    int cur_x_top = (int)((double)x_top + (double)(0.707 * sq_width * i) + (double)(j * sq_width));
-                    int cur_y_top = (int)((double)y_top + 0.707 * (double)(i * sq_width));
+				// координаты опорной вершины куба на 2D устройстве
+				int cur_x_top = (int)((double)x_top + (double)(0.707 * sq_width * i) +
+							(double)(j * sq_width));
+				int cur_y_top = (int)((double)y_top + 0.707 * (double)(i * sq_width));
 
-                    if (Position.Cells[i, j] != FieldType.Forbidden)
-                    {
-                        DrawMegaCube(cur_x_top, cur_y_top, sq_width, g, GetColor(Position.Cells[i, j]),
-                            Color.Pink);
-                    }
-                }
+				// рисуем куб
+				DrawMegaCube(cur_x_top, cur_y_top, sq_width, g, Color.Gray, Color.Gray);
 
-            // рисуем наш шкафчик
-            DrawGameObject(GamObj, x_top, y_top - sq_width, sq_width, g); // рисуем шкаф
-        }
+				// если ориентация не "лежачая", сверху ещё куб, располагается выше на sq_width, чем нижний
+				if (GamObj.orient != ObjOrient.Fallen) {
+					DrawMegaCube(cur_x_top, cur_y_top - sq_width, sq_width, g, Color.Gray,
+						Color.Gray);
+				}
+			}
+		}
 
-        // при загрузке формы
-        private void Form1_Load(object sender, EventArgs e)
-        {
-            this.FormBorderStyle = FormBorderStyle.FixedSingle; // запретить resize
-            this.MaximizeBox = false; // запретить разворачивать окно
-            timer1.Enabled = false; // сделать таймер пока что не тикающим
-            numericUpDown1.Maximum = Directory.GetFiles(Application.StartupPath,
-                "*.txt").Length - 1;
-        }
+		// определить цвет по типу клетки поля!
+		private static Color GetColor (FieldType cell)
+			=> (cell == FieldType.Usual)
+				? Color.Red
+				: Color.Yellow;
 
-        // при перерисовке графического окна
-        private void picState_Paint(object sender, PaintEventArgs e)
-        {
-            int w = 20;
-            if (cur_state == -1) return; // если ничего не нужно показывать
-            if (cur_state == -2) // если решение не найдено
-            {
-                DrawState(Initial, 5, 90, w, e.Graphics); // начальная позиция
-                return;
-            }
-            
-            // если решение найдено - показать текущее состояние
-            DrawState(Solution.S[cur_state].GetObjPos(), 5, 90, w, e.Graphics);
-        }
+		// отрисовка состояния
+		void DrawState (MegaSkafff GamObj, int x_top, int y_top, int sq_width, Graphics g)
+		{
+			// рисуем клетки игрового поля
+			for (int i = 0; i < Position.NRows; i++) {
+				for (int j = Position.NCols - 1; j >= 0; j--) {
+					// координаты опорной вершины куба на 2D устройстве
+					int cur_x_top = (int)((double)x_top + (double)(0.707 * sq_width * i) +
+								(double)(j * sq_width));
+					int cur_y_top = (int)((double)y_top + 0.707 * (double)(i * sq_width));
 
-        private void timer1_Tick(object sender, EventArgs e)
-        {
-            picState.Refresh(); // показываем текущее состояние
+					if (Position.Cells[i, j] != FieldType.Forbidden) {
+						DrawMegaCube(cur_x_top, cur_y_top, sq_width, g,
+							GetColor(Position.Cells[i, j]),
+							Color.Pink);
+					}
+				}
+			}
 
-            // переходим к следующему состоянию
-            cur_state--;
+			// рисуем наш шкафчик
+			DrawGameObject(GamObj, x_top, y_top - sq_width, sq_width, g); // рисуем шкаф
+		}
 
-            // если следующего нет - к начальному
-            if (cur_state == -1)
-                cur_state = Solution.S.Count - 1;
-        }
+		// при загрузке формы
+		private void Form1_Load (object sender, EventArgs e)
+		{
+			this.FormBorderStyle = FormBorderStyle.FixedSingle; // запретить resize
+			this.MaximizeBox = false; // запретить разворачивать окно
+			timer1.Enabled = false; // сделать таймер пока что не тикающим
+			numericUpDown1.Maximum = Directory.GetFiles(Application.StartupPath,
+				"*.txt").Length - 1;
+		}
 
-        void OnSolve(bool BFS)
-        {
-            string FName = "level" + ((int)numericUpDown1.Value).ToString() + ".txt";
+		// при перерисовке графического окна
+		private void picState_Paint (object sender, PaintEventArgs e)
+		{
+			const int w = 20;
+			switch (cur_state) {
+			case -1:
+				return; // если ничего не нужно показывать
+			// если решение не найдено
+			case -2:
+				DrawState(Initial, 5, 90, w, e.Graphics); // начальная позиция
+				return;
+			default:
+				// если решение найдено - показать текущее состояние
+				DrawState(Solution.S[cur_state].GetObjPos(), 5, 90, w, e.Graphics);
+				break;
+			}
+		}
 
-            cur_state = -1;
-            picState.Refresh();
+		private void timer1_Tick (object sender, EventArgs e)
+		{
+			picState.Refresh(); // показываем текущее состояние
 
-            ReadTask(FName); // читаем задачу       
-            Meryalka m = StupidSearch(BFS); // ищем решение
+			// переходим к следующему состоянию
+			cur_state--;
 
-            cur_state = Solution.S.Count - 1; // назначаем отображаемое состояние
-            picState.Refresh();
+			// если следующего нет - к начальному
+			if (cur_state == -1) {
+				cur_state = Solution.S.Count - 1;
+			}
+		}
 
-            txtResults.Text = (BFS) ? "Поиск в ширину" : "Поиск в глубину";
-            txtResults.Text += ", ходов: " + (Solution.S.Count - 1) + ", мерялка: " + m;
+		void OnSolve (bool BFS)
+		{
+			string fileName = "level" + ((int)numericUpDown1.Value).ToString() + ".txt";
 
-            // запускаем таймер
-            timer1.Enabled = true;
-            timer1.Start();
-        }
+			cur_state = -1;
+			picState.Refresh();
 
-        private void btnBFS_Click(object sender, EventArgs e)
-        {
-            OnSolve(true);
-        }
+			ReadTask(fileName); // читаем задачу
+			Meryalka m = StupidSearch(BFS); // ищем решение
 
-        private void btnDFS_Click(object sender, EventArgs e)
-        {
-            OnSolve(false);
-        }
-    }
+			cur_state = Solution.S.Count - 1; // назначаем отображаемое состояние
+			picState.Refresh();
+
+			txtResults.Text = (BFS) ? "Поиск в ширину" : "Поиск в глубину";
+			txtResults.Text += ", ходов: " + (Solution.S.Count - 1) + ", мерялка: " + m;
+
+			// запускаем таймер
+			timer1.Enabled = true;
+			timer1.Start();
+		}
+
+		private void btnBFS_Click (object sender, EventArgs e)
+		{
+			OnSolve(true);
+		}
+
+		private void btnDFS_Click (object sender, EventArgs e)
+		{
+			OnSolve(false);
+		}
+	}
 }
