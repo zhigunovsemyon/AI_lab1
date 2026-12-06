@@ -27,6 +27,7 @@ namespace AI_lab1
 		public Form1 ()
 		{
 			InitializeComponent();
+			this.timer1.Interval = 1000;
 		}
 
 		void GetRow (string row, int i) // распарсивание данных об i-ой строке игрового поля
