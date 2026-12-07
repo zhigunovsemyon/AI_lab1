@@ -37,23 +37,22 @@ namespace AI_lab1
 		{
 			string[] splitter = row.Split(' ');
 			for (int j = 0; j < Position.NCols; j++) {
-				if (splitter[j] == "0") {
+				switch (splitter[j]) {
+				case "0":
 					Position.Cells[i, j] = FieldType.Forbidden;
-				}
-
-				if (splitter[j] == "1") {
+					break;
+				case "1":
 					Position.Cells[i, j] = FieldType.Usual;
-				}
-
-				if (splitter[j] == "2") {
+					break;
+				case "2":
 					Position.Cells[i, j] = FieldType.Aim;
 					Position.NAim++; // счётчик количества красных клеток
-				}
-
-				if (splitter[j] == "3") {
+					break;
+				case "3":
 					Position.Cells[i, j] = FieldType.Usual;
 					Initial_i.Add(i);
 					Initial_j.Add(j);
+					break;
 				}
 			}
 		}
