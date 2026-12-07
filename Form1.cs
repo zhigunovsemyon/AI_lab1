@@ -22,7 +22,8 @@ namespace AI_lab1
 		private int _curState = -1;
 
 		// для сбора данных о нахождении шкафа при чтении исходного состояния
-		private List<int> Initial_i, Initial_j;
+		private List<int> Initial_i;
+		private List<int> Initial_j;
 
 		private StateList _solution = new StateList(); // для хранения решения
 
