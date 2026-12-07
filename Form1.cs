@@ -84,64 +84,7 @@ namespace AI_lab1
 		}
 
 
-		// неинформированный поиск
-		private Meryalka StupidSearch (bool bfs) // false для поиска в глубину
-		{
-			// множества открытых и закрытых вершин
-			var opened = new StateList();
-			var closed = new StateList();
 
-			State temp = new State(_initial);
-			opened.InitList(temp);
-
-			Meryalka m = new Meryalka();
-
-			// пока список открытых вершин не опустел
-			while (!opened.IsEmpty()) {
-				// прочитать и удалить один элемент из списка открытых вершин
-				PointedState ps = opened.Extract(bfs);
-
-				// если этот элемент - финальное состояние, решение найдено
-				if (ps.State.StateIsFinal() == true) {
-					m.EndO = opened.S.Count;
-					_solution = StateList.GetStateSpisok(closed, ps);
-					return m;
-				}
-
-				// добавить проверенное состояние в список закрытых
-				closed.AddToList(ps.State, ps.Pointer);
-
-				// порождение новых состояний - пытаемся сделать всевозможные ходы из данного состояния
-				for (int direction = 0; direction <= 3; direction++) {
-					temp = ps.State.GetNewState(direction);
-
-					// если ход в направлении direction был не допустимым
-					if (temp == null) {
-						continue;
-					}
-
-					// есть ли вершина в списке закрытых?
-					if (closed.FindState(temp)) {
-						continue;
-					}
-
-					// есть ли вершина в списке открытых?
-					if (opened.FindState(temp)) {
-						continue;
-					}
-
-					/* в список открытых вершин помещаются вершины,
-					* которых нет в списках открытых и закрытых вершин */
-					int prev = closed.S.Count - 1;
-					opened.AddToList(temp, prev);
-				}
-
-				// обновление мерялки
-				m.Update(opened.S.Count, closed.S.Count);
-			}
-
-			return null; // если решение не найдено
-		}
 
 		// выбрать 4 точки для построения 4-угольника
 		private static PointF[] Get4 (PointF[] points, int i1, int i2, int i3, int i4)
@@ -288,13 +231,16 @@ namespace AI_lab1
 			picState.Refresh();
 
 			ReadTask(fileName); // читаем задачу
-			Meryalka m = StupidSearch(bfs); // ищем решение
 
-			_curState = _solution.S.Count - 1; // назначаем отображаемое состояние
+			// ищем решение
+			var (m, solution) = Position.StupidSearch(bfs, _startSkafffPosition);
+			_solution = solution;
+
+			_curState = solution.S.Count - 1; // назначаем отображаемое состояние
 			picState.Refresh();
 
 			txtResults.Text = (bfs) ? "Поиск в ширину" : "Поиск в глубину";
-			txtResults.Text += ", ходов: " + (_solution.S.Count - 1) + ", мерялка: " + m.ToString();
+			txtResults.Text += ", ходов: " + (solution.S.Count - 1) + ", мерялка: " + m.ToString();
 
 			// запускаем таймер
 			timer1.Enabled = true;

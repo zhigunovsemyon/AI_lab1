@@ -94,5 +94,64 @@
 					gobject.j_left_top, gobject.j_left_top + 1);
 			}
 		}
+
+		// неинформированный поиск
+		// false для поиска в глубину
+		public static (Meryalka, StateList) StupidSearch (bool bfs, MegaSkafff initial)
+		{
+			// множества открытых и закрытых вершин
+			var opened = new StateList();
+			var closed = new StateList();
+
+			State temp = new State(initial);
+			opened.InitList(temp);
+
+			Meryalka m = new Meryalka();
+
+			// пока список открытых вершин не опустел
+			while (!opened.IsEmpty()) {
+				// прочитать и удалить один элемент из списка открытых вершин
+				PointedState ps = opened.Extract(bfs);
+
+				// если этот элемент - финальное состояние, решение найдено
+				if (ps.State.StateIsFinal() == true) {
+					m.EndO = opened.S.Count;
+					return (m, StateList.GetStateSpisok(closed, ps));
+				}
+
+				// добавить проверенное состояние в список закрытых
+				closed.AddToList(ps.State, ps.Pointer);
+
+				// порождение новых состояний - пытаемся сделать всевозможные ходы из данного состояния
+				for (int direction = 0; direction <= 3; direction++) {
+					temp = ps.State.GetNewState(direction);
+
+					// если ход в направлении direction был не допустимым
+					if (temp == null) {
+						continue;
+					}
+
+					// есть ли вершина в списке закрытых?
+					if (closed.FindState(temp)) {
+						continue;
+					}
+
+					// есть ли вершина в списке открытых?
+					if (opened.FindState(temp)) {
+						continue;
+					}
+
+					/* в список открытых вершин помещаются вершины,
+					* которых нет в списках открытых и закрытых вершин */
+					int prev = closed.S.Count - 1;
+					opened.AddToList(temp, prev);
+				}
+
+				// обновление мерялки
+				m.Update(opened.S.Count, closed.S.Count);
+			}
+
+			return (m,null); // если решение не найдено
+		}
 	}
 }
