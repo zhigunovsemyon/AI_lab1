@@ -19,10 +19,10 @@ namespace AI_lab1
 
 		// TODO: возможно заменить енумом
 		// текущее отображаемое состояние (-1 - ничего не нужно отображать)
-		int _curState = -1;
+		private int _curState = -1;
 
 		// для сбора данных о нахождении шкафа при чтении исходного состояния
-		List<int> Initial_i, Initial_j;
+		private List<int> Initial_i, Initial_j;
 
 		private StateList _solution = new StateList(); // для хранения решения
 
@@ -32,7 +32,7 @@ namespace AI_lab1
 			this.timer1.Interval = 1000;
 		}
 
-		void GetRow (string row, int i) // распарсивание данных об i-ой строке игрового поля
+		private void GetRow (string row, int i) // распарсивание данных об i-ой строке игрового поля
 		{
 			string[] splitter = row.Split(' ');
 			for (int j = 0; j < Position.NCols; j++) {
@@ -57,7 +57,7 @@ namespace AI_lab1
 			}
 		}
 
-		void ReadTask (string fileName) // чтение самой задачи
+		private void ReadTask (string fileName) // чтение самой задачи
 		{
 			string[] recs = File.ReadAllLines(fileName, Encoding.Default);
 			Position.NRows = recs.Length;
@@ -85,7 +85,7 @@ namespace AI_lab1
 
 
 		// неинформированный поиск
-		Meryalka StupidSearch (bool BFS) // false для поиска в глубину
+		private Meryalka StupidSearch (bool bfs) // false для поиска в глубину
 		{
 			// множества открытых и закрытых вершин
 			var opened = new StateList();
@@ -99,7 +99,7 @@ namespace AI_lab1
 			// пока список открытых вершин не опустел
 			while (!opened.IsEmpty()) {
 				// прочитать и удалить один элемент из списка открытых вершин
-				PointedState ps = opened.Extract(BFS);
+				PointedState ps = opened.Extract(bfs);
 
 				// если этот элемент - финальное состояние, решение найдено
 				if (ps.State.StateIsFinal() == true) {
@@ -253,14 +253,15 @@ namespace AI_lab1
 		private void picState_Paint (object sender, PaintEventArgs e)
 		{
 			switch (_curState) {
+			// если ничего не нужно показывать
 			case -1:
-				return; // если ничего не нужно показывать
+				return;
 			// если решение не найдено
 			case -2:
 				DrawState(_initial, 5, 90, e.Graphics); // начальная позиция
 				return;
+			// если решение найдено - показать текущее состояние
 			default:
-				// если решение найдено - показать текущее состояние
 				DrawState(_solution.S[_curState].GetObjPos(), 5, 90, e.Graphics);
 				break;
 			}
@@ -279,7 +280,7 @@ namespace AI_lab1
 			}
 		}
 
-		void OnSolve (bool BFS)
+		private void OnSolve (bool bfs)
 		{
 			string fileName = "level" + ((int)numericUpDown1.Value).ToString() + ".txt";
 
@@ -287,27 +288,20 @@ namespace AI_lab1
 			picState.Refresh();
 
 			ReadTask(fileName); // читаем задачу
-			Meryalka m = StupidSearch(BFS); // ищем решение
+			Meryalka m = StupidSearch(bfs); // ищем решение
 
 			_curState = _solution.S.Count - 1; // назначаем отображаемое состояние
 			picState.Refresh();
 
-			txtResults.Text = (BFS) ? "Поиск в ширину" : "Поиск в глубину";
-			txtResults.Text += ", ходов: " + (_solution.S.Count - 1) + ", мерялка: " + m;
+			txtResults.Text = (bfs) ? "Поиск в ширину" : "Поиск в глубину";
+			txtResults.Text += ", ходов: " + (_solution.S.Count - 1) + ", мерялка: " + m.ToString();
 
 			// запускаем таймер
 			timer1.Enabled = true;
 			timer1.Start();
 		}
 
-		private void btnBFS_Click (object sender, EventArgs e)
-		{
-			OnSolve(true);
-		}
-
-		private void btnDFS_Click (object sender, EventArgs e)
-		{
-			OnSolve(false);
-		}
+		private void btnBFS_Click (object sender, EventArgs e) => OnSolve(true);
+		private void btnDFS_Click (object sender, EventArgs e) => OnSolve(false);
 	}
 }
