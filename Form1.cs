@@ -14,6 +14,11 @@ namespace AI_lab1
 	{
 		private const int SquareWidth = 20;
 
+		private static readonly Color SkaffColour = Color.Gray;
+		private static readonly Color TargetColour = Color.Yellow;
+		private static readonly Color UsualColour = Color.Red;
+		private static readonly Color SideColour = Color.Pink;
+
 		// начальная позиция шкафа (загружается из файла задачи)
 		private MegaSkafff _startSkafffPosition = null;
 
@@ -98,19 +103,19 @@ namespace AI_lab1
 		}
 
 		// партизанская отрисовка куба
-		private static void DrawMegaCube (int x0, int y0, int w, Graphics g, Color CTop, Color CRemained)
+		private static void DrawMegaCube (int x0, int y0, Graphics g, Color CTop, Color CRemained)
 		{
 			PointF[] points = new PointF[8];
 
 			// вычисляем, как должны располагаться нижние 4 вершины на 2D устройстве
 			points[0] = new PointF((float)x0, (float)y0);
-			points[1] = new PointF((float)(x0 + w), (float)y0);
-			points[2] = new PointF((float)(x0 + 0.707 * w), (float)(y0 + 0.707 * w));
-			points[3] = new PointF(points[2].X + (float)w, points[2].Y);
+			points[1] = new PointF((float)(x0 + SquareWidth), (float)y0);
+			points[2] = new PointF((float)(x0 + 0.707 * SquareWidth), (float)(y0 + 0.707 * SquareWidth));
+			points[3] = new PointF(points[2].X + (float)SquareWidth, points[2].Y);
 
 			// вычисляем, как должны располагаться верхние 4 вершины на 2D устройстве
 			for (var i = 0; i < 4; i++) {
-				points[i + 4] = new PointF(points[i].X, points[i].Y - (float)w);
+				points[i + 4] = new PointF(points[i].X, points[i].Y - (float)SquareWidth);
 			}
 
 			// список видимых граней
@@ -142,12 +147,11 @@ namespace AI_lab1
 				int cur_y_top = (int)((double)y_top + 0.707 * (double)(i * SquareWidth));
 
 				// рисуем куб
-				DrawMegaCube(cur_x_top, cur_y_top, SquareWidth, g, Color.Gray, Color.Gray);
+				DrawMegaCube(cur_x_top, cur_y_top, g, SkaffColour, SkaffColour);
 
 				// если ориентация не "лежачая", сверху ещё куб, располагается выше на sq_width, чем нижний
 				if (GamObj.orient != ObjOrient.Fallen) {
-					DrawMegaCube(cur_x_top, cur_y_top - SquareWidth, SquareWidth, g, Color.Gray,
-						Color.Gray);
+					DrawMegaCube(cur_x_top, cur_y_top - SquareWidth, g, SkaffColour, SkaffColour);
 				}
 			}
 		}
@@ -155,8 +159,8 @@ namespace AI_lab1
 		// определить цвет по типу клетки поля!
 		private static Color GetColor (FieldType cell)
 			=> (cell == FieldType.Usual)
-				? Color.Red
-				: Color.Yellow;
+				? UsualColour
+				: TargetColour;
 
 		// отрисовка состояния
 		private static void DrawState (MegaSkafff GamObj, int x_top, int y_top, Graphics g)
@@ -168,13 +172,13 @@ namespace AI_lab1
 					int cur_x_top = (int)((double)x_top + (double)(0.707 * SquareWidth * i) + (double)(j * SquareWidth));
 					int cur_y_top = (int)((double)y_top + 0.707 * (double)(i * SquareWidth));
 
-					if (Position.Cells[i, j] == FieldType.Forbidden) {
+					var curCell = Position.Cells[i, j];
+
+					if (curCell == FieldType.Forbidden) {
 						continue;
 					}
 
-					DrawMegaCube(cur_x_top, cur_y_top, SquareWidth, g,
-						GetColor(Position.Cells[i, j]),
-						Color.Pink);
+					DrawMegaCube(cur_x_top, cur_y_top, g, GetColor(curCell), SideColour);
 				}
 			}
 
