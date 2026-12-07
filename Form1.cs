@@ -22,7 +22,7 @@ namespace AI_lab1
 		// для сбора данных о нахождении шкафа при чтении исходного состояния
 		List<int> Initial_i, Initial_j;
 
-		StateList Solution = new StateList(); // для хранения решения
+		private StateList _solution = new StateList(); // для хранения решения
 
 		public Form1 ()
 		{
@@ -81,13 +81,6 @@ namespace AI_lab1
 			_initial = new MegaSkafff(Initial_i.Min(), Initial_j.Min(), orient);
 		}
 
-		// для обновления статистики в конце итерации
-		private static void UpdateStatist (Meryalka m, StateList opened, StateList closed)
-		{
-			m.NIter++;
-			m.MaxO = Math.Max(m.MaxO, opened.S.Count);
-			m.MaxSumLen = Math.Max(m.MaxSumLen, opened.S.Count + closed.S.Count);
-		}
 
 		// неинформированный поиск
 		Meryalka StupidSearch (bool BFS) // false для поиска в глубину
@@ -109,7 +102,7 @@ namespace AI_lab1
 				// если этот элемент - финальное состояние, решение найдено
 				if (ps.State.StateIsFinal() == true) {
 					m.EndO = opened.S.Count;
-					Solution = StateList.GetStateSpisok(closed, ps);
+					_solution = StateList.GetStateSpisok(closed, ps);
 					return m;
 				}
 
@@ -142,7 +135,7 @@ namespace AI_lab1
 				}
 
 				// обновление мерялки
-				UpdateStatist(m, opened, closed);
+				m.Update(opened.S.Count, closed.S.Count);
 			}
 
 			return null; // если решение не найдено
@@ -267,7 +260,7 @@ namespace AI_lab1
 				return;
 			default:
 				// если решение найдено - показать текущее состояние
-				DrawState(Solution.S[_curState].GetObjPos(), 5, 90, w, e.Graphics);
+				DrawState(_solution.S[_curState].GetObjPos(), 5, 90, w, e.Graphics);
 				break;
 			}
 		}
@@ -281,7 +274,7 @@ namespace AI_lab1
 
 			// если следующего нет - к начальному
 			if (_curState == -1) {
-				_curState = Solution.S.Count - 1;
+				_curState = _solution.S.Count - 1;
 			}
 		}
 
@@ -295,11 +288,11 @@ namespace AI_lab1
 			ReadTask(fileName); // читаем задачу
 			Meryalka m = StupidSearch(BFS); // ищем решение
 
-			_curState = Solution.S.Count - 1; // назначаем отображаемое состояние
+			_curState = _solution.S.Count - 1; // назначаем отображаемое состояние
 			picState.Refresh();
 
 			txtResults.Text = (BFS) ? "Поиск в ширину" : "Поиск в глубину";
-			txtResults.Text += ", ходов: " + (Solution.S.Count - 1) + ", мерялка: " + m;
+			txtResults.Text += ", ходов: " + (_solution.S.Count - 1) + ", мерялка: " + m;
 
 			// запускаем таймер
 			timer1.Enabled = true;

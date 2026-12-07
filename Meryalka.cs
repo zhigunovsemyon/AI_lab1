@@ -1,18 +1,30 @@
-﻿namespace AI_lab1
+﻿using System;
+
+namespace AI_lab1
 {
 	class Meryalka
 	{
-		public int NIter = 0;
+		public int NIter { get; private set; } = 0;
 
-		// макс. суммарная длина списков
-		public int MaxSumLen = 0;
+		// максимальная суммарная длина списков
+		public int MaxSumLen { get; private set; } = 0;
 
-		// число вершин в списке открытых вершин -
-		// максимальное и в конце поиска
-		public int MaxO = 0, EndO = 0;
+		// максимальное число вершин в списке открытых
+		public int MaxO  { get; private set; }= 0;
+
+		// число вершин в списке открытых в конце поиска
+		public int EndO  { get; set; }= 0;
 
 		public Meryalka()
 		{
+		}
+
+		// для обновления статистики в конце итерации
+		public void Update (int openedCount, int closedCount)
+		{
+			this.NIter++;
+			this.MaxO = Math.Max(this.MaxO, openedCount);
+			this.MaxSumLen = Math.Max(this.MaxSumLen, openedCount + closedCount);
 		}
 
 		public override string ToString()
