@@ -15,7 +15,7 @@ namespace AI_lab1
 		private const int SquareWidth = 20;
 
 		// начальная позиция шкафа (загружается из файла задачи)
-		private MegaSkafff _initial = null;
+		private MegaSkafff _startSkafffPosition = null;
 
 		// TODO: возможно заменить енумом
 		// текущее отображаемое состояние (-1 - ничего не нужно отображать)
@@ -80,7 +80,7 @@ namespace AI_lab1
 					: ObjOrient.ForwardToBehind;
 			}
 
-			_initial = new MegaSkafff(Initial_i.Min(), Initial_j.Min(), orient);
+			_startSkafffPosition = new MegaSkafff(Initial_i.Min(), Initial_j.Min(), orient);
 		}
 
 
@@ -201,7 +201,7 @@ namespace AI_lab1
 				return;
 			// если решение не найдено
 			case -2:
-				DrawState(_initial, 5, 90, e.Graphics); // начальная позиция
+				DrawState(_startSkafffPosition, 5, 90, e.Graphics); // начальная позиция
 				return;
 			// если решение найдено - показать текущее состояние
 			default:
