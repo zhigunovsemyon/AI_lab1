@@ -12,6 +12,8 @@ namespace AI_lab1
 {
 	public partial class Form1 : Form
 	{
+		private const int SquareWidth = 20;
+
 		// начальная позиция шкафа (загружается из файла задачи)
 		private MegaSkafff _initial = null;
 
@@ -185,23 +187,23 @@ namespace AI_lab1
 		}
 
 		// отрисовать шкаф
-		void DrawGameObject (MegaSkafff GamObj, int x_top, int y_top, int sq_width, Graphics g)
+		private static void DrawGameObject (MegaSkafff GamObj, int x_top, int y_top, Graphics g)
 		{
 			List<int> spisok_coor = GamObj.GetCoords(); // получить список клеток, занимаемых шкафом
 			for (int num = 0; num < spisok_coor.Count; num += 2) {
 				int i = spisok_coor[num], j = spisok_coor[num + 1];
 
 				// координаты опорной вершины куба на 2D устройстве
-				int cur_x_top = (int)((double)x_top + (double)(0.707 * sq_width * i) +
-							(double)(j * sq_width));
-				int cur_y_top = (int)((double)y_top + 0.707 * (double)(i * sq_width));
+				int cur_x_top = (int)((double)x_top + (double)(0.707 * SquareWidth * i) +
+							(double)(j * SquareWidth));
+				int cur_y_top = (int)((double)y_top + 0.707 * (double)(i * SquareWidth));
 
 				// рисуем куб
-				DrawMegaCube(cur_x_top, cur_y_top, sq_width, g, Color.Gray, Color.Gray);
+				DrawMegaCube(cur_x_top, cur_y_top, SquareWidth, g, Color.Gray, Color.Gray);
 
 				// если ориентация не "лежачая", сверху ещё куб, располагается выше на sq_width, чем нижний
 				if (GamObj.orient != ObjOrient.Fallen) {
-					DrawMegaCube(cur_x_top, cur_y_top - sq_width, sq_width, g, Color.Gray,
+					DrawMegaCube(cur_x_top, cur_y_top - SquareWidth, SquareWidth, g, Color.Gray,
 						Color.Gray);
 				}
 			}
@@ -214,27 +216,27 @@ namespace AI_lab1
 				: Color.Yellow;
 
 		// отрисовка состояния
-		void DrawState (MegaSkafff GamObj, int x_top, int y_top, int sq_width, Graphics g)
+		private static void DrawState (MegaSkafff GamObj, int x_top, int y_top, Graphics g)
 		{
 			// рисуем клетки игрового поля
 			for (int i = 0; i < Position.NRows; i++) {
 				for (int j = Position.NCols - 1; j >= 0; j--) {
 					// координаты опорной вершины куба на 2D устройстве
-					int cur_x_top = (int)((double)x_top + (double)(0.707 * sq_width * i) + (double)(j * sq_width));
-					int cur_y_top = (int)((double)y_top + 0.707 * (double)(i * sq_width));
+					int cur_x_top = (int)((double)x_top + (double)(0.707 * SquareWidth * i) + (double)(j * SquareWidth));
+					int cur_y_top = (int)((double)y_top + 0.707 * (double)(i * SquareWidth));
 
 					if (Position.Cells[i, j] == FieldType.Forbidden) {
 						continue;
 					}
 
-					DrawMegaCube(cur_x_top, cur_y_top, sq_width, g,
+					DrawMegaCube(cur_x_top, cur_y_top, SquareWidth, g,
 						GetColor(Position.Cells[i, j]),
 						Color.Pink);
 				}
 			}
 
 			// рисуем наш шкафчик
-			DrawGameObject(GamObj, x_top, y_top - sq_width, sq_width, g); // рисуем шкаф
+			DrawGameObject(GamObj, x_top, y_top - SquareWidth, g); // рисуем шкаф
 		}
 
 		// при загрузке формы
@@ -250,17 +252,16 @@ namespace AI_lab1
 		// при перерисовке графического окна
 		private void picState_Paint (object sender, PaintEventArgs e)
 		{
-			const int w = 20;
 			switch (_curState) {
 			case -1:
 				return; // если ничего не нужно показывать
 			// если решение не найдено
 			case -2:
-				DrawState(_initial, 5, 90, w, e.Graphics); // начальная позиция
+				DrawState(_initial, 5, 90, e.Graphics); // начальная позиция
 				return;
 			default:
 				// если решение найдено - показать текущее состояние
-				DrawState(_solution.S[_curState].GetObjPos(), 5, 90, w, e.Graphics);
+				DrawState(_solution.S[_curState].GetObjPos(), 5, 90, e.Graphics);
 				break;
 			}
 		}
