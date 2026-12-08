@@ -109,7 +109,7 @@ internal class MegaSkafff // класс ШКАФ
 
 	public List <int> GetCoords() // получить список клеток, занимаемых шкафом
 	{
-		List<int> pairs = new List<int>();
+		List<int> pairs = [];
 
 		if (orient == ObjOrient.Fallen || orient == ObjOrient.LeftToRight) {
 			pairs.Add(i_left_top);

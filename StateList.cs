@@ -5,15 +5,14 @@ namespace AI_lab1;
 
 internal class StateList // СПИСОК СОСТОЯНИЙ
 {
-	private readonly List<int> _prev = new List<int>(); // указатели
+	private readonly List<int> _prev = []; // указатели
 
-	private readonly List<State> _states = new List<State>(); // состояния
+	private readonly List<State> _states = []; // состояния
 	public IReadOnlyList<State> S => _states;
 
 
 	// поиск заданного состояния в списке
-	public bool FindState (State forSearch)
-		=> _states.Any((s) => s.EqualWith(forSearch));
+	public bool FindState (State forSearch) => _states.Any((s) => s.Equals(forSearch));
 
 
 	// добавление в хвост списка
