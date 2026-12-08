@@ -1,4 +1,6 @@
-﻿namespace AI_lab1;
+﻿using System;
+
+namespace AI_lab1;
 
 // класс СОСТОЯНИЕ
 internal class State (MegaSkafff objPos) : IEquatable<State>
@@ -6,7 +8,8 @@ internal class State (MegaSkafff objPos) : IEquatable<State>
 	private readonly MegaSkafff _objPos = objPos.GetCopy(); // текущая позиция шкафа
 
 	// являются ли два состояния одинаковыми?
-	public bool EqualWith (State other) => _objPos.Equals(other._objPos);
+	public bool Equals (State? other) => _objPos.Equals(other?._objPos);
+	public override bool Equals (object? other) => _objPos.Equals((other as State)?._objPos);
 
 	// является ли состояние конечным?
 	public bool StateIsFinal () => Position.FinalPosition(_objPos);

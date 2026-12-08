@@ -23,11 +23,11 @@ internal class MegaSkafff (int iLeftTop, int jLeftTop, ObjOrient orient)
 			&& this.j_left_top == other.j_left_top
 			&& this.orient == other.orient;
 
-	public override bool Equals(Object? other)
-		=> other is MegaSkafff ot && this.Equals (ot);
+	public override bool Equals(object? other) => this.Equals (other as MegaSkafff);
 
 
-	private void MoveFromLeftOrient(MoveDirection direction) // ход из ориентации "слева направо"
+	// ход из ориентации "слева направо"
+	private void MoveFromLeftOrient(MoveDirection direction)
 	{
 		switch (direction) {
 		case MoveDirection.Right:
