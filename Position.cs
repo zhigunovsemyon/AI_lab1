@@ -1,10 +1,12 @@
-﻿namespace AI_lab1;
+﻿using System;
+
+namespace AI_lab1;
 
 internal static class Position // класс ИГРОВОЕ ПОЛЕ
 {
 	public static int NRows, NCols; // размеры
-	public static FieldType[,] Cells; // само поле
 	public static int NAim; // число помеченных клеток
+	public static FieldType[,]? Cells = null; // само поле
 
 	private static bool Outside(int i, int j) // находится ли позиция (i, j) за пределами поля?
 	{
@@ -18,6 +20,7 @@ internal static class Position // класс ИГРОВОЕ ПОЛЕ
 	// является ли расположение шкафа в области [i_min, i_max] x [j_min, j_max] недопустимым?
 	private static bool BadPosition(int i_min, int i_max, int j_min, int j_max)
 	{
+		ArgumentNullException.ThrowIfNull(Position.Cells);
 		for (int i = i_min; i <= i_max; i++) {
 			for (int j = j_min; j <= j_max; j++) {
 				if (Outside(i, j) == true) {
@@ -56,6 +59,7 @@ internal static class Position // класс ИГРОВОЕ ПОЛЕ
 	// является ли расположение шкафа в области [i_min, i_max] x [j_min, j_max] целевым?
 	private static bool FinalPosition(int i_min, int i_max, int j_min, int j_max)
 	{
+		ArgumentNullException.ThrowIfNull(Position.Cells);
 		// если число занимаемых шкафом клеток и целевых клеток различно, расположение точно не целевое
 		if ((i_max - i_min + 1) * (j_max - j_min + 1) != NAim) {
 			return false;
@@ -97,13 +101,14 @@ internal static class Position // класс ИГРОВОЕ ПОЛЕ
 
 	// неинформированный поиск
 	// false для поиска в глубину
-	public static (Meryalka, StateList) StupidSearch (bool bfs, MegaSkafff initial)
+	public static (Meryalka, StateList?) StupidSearch (bool bfs, MegaSkafff? initial)
 	{
+		ArgumentNullException.ThrowIfNull(initial);
 		// множества открытых и закрытых вершин
 		var opened = new StateList();
 		var closed = new StateList();
 
-		State temp = new State(initial);
+		State? temp = new State(initial);
 		opened.InitList(temp);
 
 		Meryalka m = new Meryalka();
@@ -111,7 +116,8 @@ internal static class Position // класс ИГРОВОЕ ПОЛЕ
 		// пока список открытых вершин не опустел
 		while (!opened.IsEmpty()) {
 			// прочитать и удалить один элемент из списка открытых вершин
-			PointedState ps = opened.Extract(bfs);
+			PointedState? ps = opened.Extract(bfs);
+			ArgumentNullException.ThrowIfNull(ps);
 
 			// если этот элемент - финальное состояние, решение найдено
 			if (ps.State.StateIsFinal() == true) {

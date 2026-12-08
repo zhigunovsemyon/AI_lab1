@@ -1,30 +1,26 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace AI_lab1;
 
 internal class MegaSkafff // класс ШКАФ
+	(int iLeftTop, int jLeftTop, ObjOrient orient) : IEquatable<MegaSkafff>
 {
 	// координаты левой верхней занимаемой клетки (если рассматривать доску как матрицу, а не 3D - объект)
-	public int i_left_top, j_left_top;
-	public ObjOrient orient; // ориентация
-	public MegaSkafff(int i_left_top, int j_left_top, ObjOrient orient)
-	{
-		this.i_left_top = i_left_top;
-		this.j_left_top = j_left_top;
-		this.orient = orient;
-	}
+	public int i_left_top = iLeftTop, j_left_top = jLeftTop;
+	public ObjOrient orient = orient; // ориентация
 
 	public MegaSkafff GetCopy() { return new MegaSkafff(i_left_top, j_left_top, orient); }
-	public bool EqualWith(MegaSkafff other)
-	{
-		if (this.i_left_top == other.i_left_top
-		&& this.j_left_top == other.j_left_top
-		&& this.orient == other.orient) {
-			return true;
-		}
 
-		return false;
-	}
+	public bool Equals (MegaSkafff? other)
+		=> (other is not null)
+			&& this.i_left_top == other.i_left_top
+			&& this.j_left_top == other.j_left_top
+			&& this.orient == other.orient;
+
+	public override bool Equals(Object? other)
+		=> other is MegaSkafff ot && this.Equals (ot);
+
 
 	private void MoveFromLeftOrient(int direction) // ход из ориентации "слева направо"
 	{

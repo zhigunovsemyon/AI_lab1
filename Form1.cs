@@ -18,17 +18,17 @@ public partial class Form1 : Form
 	private static readonly Color SideColour = Color.Pink;
 
 	// начальная позиция шкафа (загружается из файла задачи)
-	private MegaSkafff _startSkafffPosition = null;
+	private MegaSkafff? _startSkafffPosition = null;
 
 	// TODO: возможно заменить енумом
 	// текущее отображаемое состояние (-1 - ничего не нужно отображать)
 	private int _curState = -1;
 
 	// для сбора данных о нахождении шкафа при чтении исходного состояния
-	private List<int> Initial_i;
-	private List<int> Initial_j;
+	private List<int> Initial_i = [];
+	private List<int> Initial_j = [];
 
-	private StateList _solution = new StateList(); // для хранения решения
+	private StateList? _solution = new StateList(); // для хранения решения
 
 	public Form1 ()
 	{
@@ -39,6 +39,7 @@ public partial class Form1 : Form
 	private void GetRow (string row, int i) // распарсивание данных об i-ой строке игрового поля
 	{
 		string[] splitter = row.Split(' ');
+		ArgumentNullException.ThrowIfNull(Position.Cells);
 		for (int j = 0; j < Position.NCols; j++) {
 			switch (splitter[j]) {
 			case "0":
@@ -133,8 +134,9 @@ public partial class Form1 : Form
 	}
 
 	// отрисовать шкаф
-	private static void DrawGameObject (MegaSkafff GamObj, int x_top, int y_top, Graphics g)
+	private static void DrawGameObject (MegaSkafff? GamObj, int x_top, int y_top, Graphics g)
 	{
+		ArgumentNullException.ThrowIfNull(GamObj);
 		List<int> spisok_coor = GamObj.GetCoords(); // получить список клеток, занимаемых шкафом
 		for (int num = 0; num < spisok_coor.Count; num += 2) {
 			int i = spisok_coor[num], j = spisok_coor[num + 1];
@@ -161,8 +163,9 @@ public partial class Form1 : Form
 			: TargetColour;
 
 	// отрисовка состояния
-	private static void DrawState (MegaSkafff GamObj, int x_top, int y_top, Graphics g)
+	private static void DrawState (MegaSkafff? GamObj, int x_top, int y_top, Graphics g)
 	{
+		ArgumentNullException.ThrowIfNull(Position.Cells);
 		// рисуем клетки игрового поля
 		for (int i = 0; i < Position.NRows; i++) {
 			for (int j = Position.NCols - 1; j >= 0; j--) {
@@ -207,7 +210,7 @@ public partial class Form1 : Form
 			return;
 		// если решение найдено - показать текущее состояние
 		default:
-			DrawState(_solution.S[_curState].GetObjPos(), 5, 90, e.Graphics);
+			DrawState(_solution?.S[_curState].GetObjPos(), 5, 90, e.Graphics);
 			break;
 		}
 	}
@@ -219,6 +222,7 @@ public partial class Form1 : Form
 		// переходим к следующему состоянию
 		_curState--;
 
+		// TODO: пофиксить nullable
 		// если следующего нет - к начальному
 		if (_curState == -1) {
 			_curState = _solution.S.Count - 1;
@@ -234,6 +238,7 @@ public partial class Form1 : Form
 
 		ReadTask(fileName); // читаем задачу
 
+		// TODO: пофиксить nullable
 		// ищем решение
 		var (m, solution) = Position.StupidSearch(bfs, _startSkafffPosition);
 		_solution = solution;

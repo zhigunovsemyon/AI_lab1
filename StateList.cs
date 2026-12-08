@@ -24,7 +24,7 @@ internal class StateList // СПИСОК СОСТОЯНИЙ
 	}
 
 	// чтение одного состояния с извлечением
-	public PointedState Extract (bool BFS)
+	public PointedState? Extract (bool BFS)
 	{
 		if (IsEmpty()) {
 			return null;

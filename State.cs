@@ -11,7 +11,7 @@ internal class State // класс СОСТОЯНИЕ
 	}
 
 	// являются ли два состояния одинаковыми?
-	public bool EqualWith (State other) => _objPos.EqualWith(other._objPos);
+	public bool EqualWith (State other) => _objPos.Equals(other._objPos);
 
 	// является ли состояние конечным?
 	public bool StateIsFinal () => Position.FinalPosition(_objPos);
@@ -20,7 +20,7 @@ internal class State // класс СОСТОЯНИЕ
 	public State GetCopy () => new State(this._objPos);
 
 	// сгенерировать новое состояние путём движения в направлении direction
-	public State GetNewState (int direction)
+	public State? GetNewState (int direction)
 	{
 		var nextState = new State(_objPos);
 		nextState._objPos.MakeMove(direction); // делаем ход
