@@ -88,18 +88,9 @@ public partial class Form1 : Form
 	}
 
 
-
-
 	// выбрать 4 точки для построения 4-угольника
 	private static PointF[] Get4 (PointF[] points, int i1, int i2, int i3, int i4)
-	{
-		PointF[] newP = new PointF[4];
-		newP[0] = points[i1];
-		newP[1] = points[i2];
-		newP[2] = points[i3];
-		newP[3] = points[i4];
-		return newP;
-	}
+		=> [points[i1], points[i2], points[i3], points[i4]];
 
 	// партизанская отрисовка куба
 	private static void DrawMegaCube (int x0, int y0, Graphics g, Color CTop, Color CRemained)
@@ -118,15 +109,15 @@ public partial class Form1 : Form
 		}
 
 		// список видимых граней
-		List<PointF[]> polygons = new List<PointF[]>
-		{
+		List<PointF[]> polygons =
+		[
 			Get4(points, 0, 2, 6, 4), // левая грань
 			Get4(points, 3, 2, 6, 7), // передняя грань
 			Get4(points, 4, 5, 7, 6) // верхняя грань
-		};
+		];
 
 		// отрисовать грани как 4-угольники
-		Brush[] kist = { new SolidBrush(CRemained), new SolidBrush(CRemained), new SolidBrush(CTop) };
+		Brush[] kist = [new SolidBrush(CRemained), new SolidBrush(CRemained), new SolidBrush(CTop)];
 		for (var i = 0; i < 3; i++) {
 			g.FillPolygon(kist[i], polygons[i]); // нарисовать 4-угольник
 			g.DrawPolygon(Pens.Black, polygons[i]); // выделить границы (рёбра куба)
@@ -134,9 +125,8 @@ public partial class Form1 : Form
 	}
 
 	// отрисовать шкаф
-	private static void DrawGameObject (MegaSkafff? GamObj, int x_top, int y_top, Graphics g)
+	private static void DrawGameObject (MegaSkafff GamObj, int x_top, int y_top, Graphics g)
 	{
-		ArgumentNullException.ThrowIfNull(GamObj);
 		List<int> spisok_coor = GamObj.GetCoords(); // получить список клеток, занимаемых шкафом
 		for (int num = 0; num < spisok_coor.Count; num += 2) {
 			int i = spisok_coor[num], j = spisok_coor[num + 1];
@@ -166,11 +156,14 @@ public partial class Form1 : Form
 	private static void DrawState (MegaSkafff? GamObj, int x_top, int y_top, Graphics g)
 	{
 		ArgumentNullException.ThrowIfNull(Position.Cells);
+		ArgumentNullException.ThrowIfNull(GamObj);
+
 		// рисуем клетки игрового поля
 		for (int i = 0; i < Position.NRows; i++) {
 			for (int j = Position.NCols - 1; j >= 0; j--) {
 				// координаты опорной вершины куба на 2D устройстве
-				int cur_x_top = (int)((double)x_top + (double)(0.707 * SquareWidth * i) + (double)(j * SquareWidth));
+				int cur_x_top = (int)((double)x_top + (double)(0.707 * SquareWidth * i) +
+							(double)(j * SquareWidth));
 				int cur_y_top = (int)((double)y_top + 0.707 * (double)(i * SquareWidth));
 
 				var curCell = Position.Cells[i, j];
