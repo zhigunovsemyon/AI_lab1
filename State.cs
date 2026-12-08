@@ -1,14 +1,9 @@
 ﻿namespace AI_lab1;
 
-internal class State // класс СОСТОЯНИЕ
+// класс СОСТОЯНИЕ
+internal class State (MegaSkafff objPos) : IEquatable<State>
 {
-	private readonly MegaSkafff _objPos; // текущая позиция шкафа
-
-	// конструктор (используется для начального состояния)
-	public State (MegaSkafff objPos)
-	{
-		_objPos = objPos.GetCopy();
-	}
+	private readonly MegaSkafff _objPos = objPos.GetCopy(); // текущая позиция шкафа
 
 	// являются ли два состояния одинаковыми?
 	public bool EqualWith (State other) => _objPos.Equals(other._objPos);

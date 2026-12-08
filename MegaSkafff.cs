@@ -3,14 +3,19 @@ using System.Collections.Generic;
 
 namespace AI_lab1;
 
-internal class MegaSkafff // класс ШКАФ
-	(int iLeftTop, int jLeftTop, ObjOrient orient) : IEquatable<MegaSkafff>
+// класс ШКАФ
+internal class MegaSkafff (int iLeftTop, int jLeftTop, ObjOrient orient)
+	: IEquatable<MegaSkafff>
 {
-	// координаты левой верхней занимаемой клетки (если рассматривать доску как матрицу, а не 3D - объект)
-	public int i_left_top = iLeftTop, j_left_top = jLeftTop;
-	public ObjOrient orient = orient; // ориентация
+	// координаты левой верхней занимаемой клетки
+	// (если рассматривать доску как матрицу, а не 3D - объект)
+	public int i_left_top = iLeftTop;
+	public int j_left_top = jLeftTop;
 
-	public MegaSkafff GetCopy() { return new MegaSkafff(i_left_top, j_left_top, orient); }
+	// ориентация
+	public ObjOrient orient = orient;
+
+	public MegaSkafff GetCopy() => new (i_left_top, j_left_top, orient);
 
 	public bool Equals (MegaSkafff? other)
 		=> (other is not null)
