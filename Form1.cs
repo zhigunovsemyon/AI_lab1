@@ -75,7 +75,7 @@ public partial class Form1 : Form
 			GetRow(recs[i], i);
 		}
 
-		ObjOrient orient = ObjOrient.Fallen;
+		ObjOrient orient = ObjOrient.Lying;
 		// если шкаф занимает 2 клетки, ориентация точно не "лежачая"
 		if (Initial_i.Count == 2) {
 			// если все координаты i совпадают, ориентация "слева направо"
@@ -118,7 +118,7 @@ public partial class Form1 : Form
 
 		// отрисовать грани как 4-угольники
 		Brush[] kist = [new SolidBrush(CRemained), new SolidBrush(CRemained), new SolidBrush(CTop)];
-		for (var i = 0; i < 3; i++) {
+		for (var i = 0; i < polygons.Count; i++) {
 			g.FillPolygon(kist[i], polygons[i]); // нарисовать 4-угольник
 			g.DrawPolygon(Pens.Black, polygons[i]); // выделить границы (рёбра куба)
 		}
@@ -127,20 +127,21 @@ public partial class Form1 : Form
 	// отрисовать шкаф
 	private static void DrawGameObject (MegaSkafff GamObj, int x_top, int y_top, Graphics g)
 	{
-		List<int> spisok_coor = GamObj.GetCoords(); // получить список клеток, занимаемых шкафом
-		for (int num = 0; num < spisok_coor.Count; num += 2) {
-			int i = spisok_coor[num], j = spisok_coor[num + 1];
+		// получить список клеток, занимаемых шкафом
+		var occupiedCells = GamObj.GetCoords();
+		for (int num = 0; num < occupiedCells.Count; num += 2) {
+			int i = occupiedCells[num];
+			int j = occupiedCells[num + 1];
 
 			// координаты опорной вершины куба на 2D устройстве
-			int cur_x_top = (int)((double)x_top + (double)(0.707 * SquareWidth * i) +
-						(double)(j * SquareWidth));
-			int cur_y_top = (int)((double)y_top + 0.707 * (double)(i * SquareWidth));
+			int cur_x_top = (int)(x_top + (0.707 * SquareWidth * i) + (j * SquareWidth));
+			int cur_y_top = (int)(y_top + 0.707 * (i * SquareWidth));
 
 			// рисуем куб
 			DrawMegaCube(cur_x_top, cur_y_top, g, SkaffColour, SkaffColour);
 
 			// если ориентация не "лежачая", сверху ещё куб, располагается выше на sq_width, чем нижний
-			if (GamObj.orient != ObjOrient.Fallen) {
+			if (GamObj.orient != ObjOrient.Lying) {
 				DrawMegaCube(cur_x_top, cur_y_top - SquareWidth, g, SkaffColour, SkaffColour);
 			}
 		}

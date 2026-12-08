@@ -38,11 +38,11 @@ internal class MegaSkafff (int iLeftTop, int jLeftTop, ObjOrient orient)
 			break;
 		case MoveDirection.Backward:
 			i_left_top -= 2;
-			orient = ObjOrient.Fallen; // ориентация меняется на "лежачую"
+			orient = ObjOrient.Lying; // ориентация меняется на "лежачую"
 			break;
 		case MoveDirection.Forward:
 			i_left_top++;
-			orient = ObjOrient.Fallen;
+			orient = ObjOrient.Lying;
 			break;
 		default:
 			throw new NotImplementedException("Invalid MoveDirection");
@@ -54,11 +54,11 @@ internal class MegaSkafff (int iLeftTop, int jLeftTop, ObjOrient orient)
 		switch (direction) {
 		case MoveDirection.Right:
 			j_left_top++;
-			orient = ObjOrient.Fallen;
+			orient = ObjOrient.Lying;
 			break;
 		case MoveDirection.Left:
 			j_left_top-=2;
-			orient = ObjOrient.Fallen;
+			orient = ObjOrient.Lying;
 			break;
 		case MoveDirection.Backward:
 			i_left_top -= 2;
@@ -105,7 +105,7 @@ internal class MegaSkafff (int iLeftTop, int jLeftTop, ObjOrient orient)
 		case ObjOrient.ForwardToBehind:
 			MoveFromForwardOrnt(direction);
 			return;
-		case ObjOrient.Fallen:
+		case ObjOrient.Lying:
 		default:
 			MoveFromSquare(direction);
 			break;
@@ -116,7 +116,7 @@ internal class MegaSkafff (int iLeftTop, int jLeftTop, ObjOrient orient)
 	{
 		List<int> pairs = [];
 
-		if (orient is ObjOrient.Fallen or ObjOrient.LeftToRight) {
+		if (orient is ObjOrient.Lying or ObjOrient.LeftToRight) {
 			pairs.Add(i_left_top);
 			pairs.Add(j_left_top + 1);
 		}
@@ -124,12 +124,12 @@ internal class MegaSkafff (int iLeftTop, int jLeftTop, ObjOrient orient)
 		pairs.Add(i_left_top);
 		pairs.Add(j_left_top);
 
-		if (orient is ObjOrient.Fallen) {
+		if (orient is ObjOrient.Lying) {
 			pairs.Add(i_left_top + 1);
 			pairs.Add(j_left_top + 1);
 		}
 
-		if (orient is ObjOrient.Fallen or ObjOrient.ForwardToBehind)
+		if (orient is ObjOrient.Lying or ObjOrient.ForwardToBehind)
 		{
 			pairs.Add(i_left_top + 1);
 			pairs.Add(j_left_top);

@@ -49,7 +49,7 @@ internal static class Position // класс ИГРОВОЕ ПОЛЕ
 			return BadPosition(gobject.i_left_top, gobject.i_left_top + 1,
 				gobject.j_left_top, gobject.j_left_top);
 		// лежачая ориентация: i - 2 значения, j - 2 значения
-		case ObjOrient.Fallen:
+		case ObjOrient.Lying:
 		default:
 			return BadPosition(gobject.i_left_top, gobject.i_left_top + 1,
 				gobject.j_left_top, gobject.j_left_top + 1);
@@ -92,7 +92,7 @@ internal static class Position // класс ИГРОВОЕ ПОЛЕ
 			return FinalPosition(gobject.i_left_top, gobject.i_left_top + 1,
 				gobject.j_left_top, gobject.j_left_top);
 		// лежачая ориентация: i - 2 значения, j - 2 значения
-		case ObjOrient.Fallen:
+		case ObjOrient.Lying:
 		default:
 			return FinalPosition(gobject.i_left_top, gobject.i_left_top + 1,
 				gobject.j_left_top, gobject.j_left_top + 1);
