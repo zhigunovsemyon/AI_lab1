@@ -1,6 +1,6 @@
 ﻿namespace AI_lab1;
 
-class State // класс СОСТОЯНИЕ
+internal class State // класс СОСТОЯНИЕ
 {
 	private readonly MegaSkafff _objPos; // текущая позиция шкафа
 

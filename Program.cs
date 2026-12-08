@@ -5,7 +5,7 @@ using System.Windows.Forms;
 
 namespace AI_lab1;
 
-static class Program
+internal static class Program
 {
 	/// <summary>
 	/// Главная точка входа для приложения.

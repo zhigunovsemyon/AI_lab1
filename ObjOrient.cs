@@ -1,6 +1,6 @@
 ﻿namespace AI_lab1;
 
-enum ObjOrient // ориентация шкафа
+internal enum ObjOrient // ориентация шкафа
 {
 	LeftToRight, // слева направо
 	ForwardToBehind, // противоположная первой

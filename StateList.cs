@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace AI_lab1;
 
-class StateList // СПИСОК СОСТОЯНИЙ
+internal class StateList // СПИСОК СОСТОЯНИЙ
 {
 	private readonly List<int> _prev = new List<int>(); // указатели
 

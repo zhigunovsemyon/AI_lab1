@@ -2,7 +2,7 @@
 
 namespace AI_lab1;
 
-class Meryalka
+internal class Meryalka
 {
 	public int NIter { get; private set; } = 0;
 
@@ -14,10 +14,6 @@ class Meryalka
 
 	// число вершин в списке открытых в конце поиска
 	public int EndO  { get; set; }= 0;
-
-	public Meryalka()
-	{
-	}
 
 	// для обновления статистики в конце итерации
 	public void Update (int openedCount, int closedCount)

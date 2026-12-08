@@ -2,7 +2,7 @@
 
 namespace AI_lab1;
 
-class MegaSkafff // класс ШКАФ
+internal class MegaSkafff // класс ШКАФ
 {
 	// координаты левой верхней занимаемой клетки (если рассматривать доску как матрицу, а не 3D - объект)
 	public int i_left_top, j_left_top;
@@ -26,7 +26,7 @@ class MegaSkafff // класс ШКАФ
 		return false;
 	}
 
-	void MoveFromLeftOrient(int direction) // ход из ориентации "слева направо"
+	private void MoveFromLeftOrient(int direction) // ход из ориентации "слева направо"
 	{
 		switch (direction) {
 		case 0:
@@ -46,7 +46,7 @@ class MegaSkafff // класс ШКАФ
 		}
 	}
 
-	void MoveFromForwardOrnt(int direction) // ход из ориентации "назад-вперёд"
+	private void MoveFromForwardOrnt(int direction) // ход из ориентации "назад-вперёд"
 	{
 		switch (direction) {
 		case 0:
@@ -66,7 +66,7 @@ class MegaSkafff // класс ШКАФ
 		}
 	}
 
-	void MoveFromSquare(int direction) // ход из лежачей ориентации
+	private void MoveFromSquare(int direction) // ход из лежачей ориентации
 	{
 		switch (direction) {
 		case 0:
