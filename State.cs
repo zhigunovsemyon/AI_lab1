@@ -20,7 +20,7 @@ internal class State // класс СОСТОЯНИЕ
 	public State GetCopy () => new State(this._objPos);
 
 	// сгенерировать новое состояние путём движения в направлении direction
-	public State? GetNewState (int direction)
+	public State? GetNewState (MoveDirection direction)
 	{
 		var nextState = new State(_objPos);
 		nextState._objPos.MakeMove(direction); // делаем ход

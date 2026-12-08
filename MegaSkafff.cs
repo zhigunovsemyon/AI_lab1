@@ -22,73 +22,76 @@ internal class MegaSkafff // класс ШКАФ
 		=> other is MegaSkafff ot && this.Equals (ot);
 
 
-	private void MoveFromLeftOrient(int direction) // ход из ориентации "слева направо"
+	private void MoveFromLeftOrient(MoveDirection direction) // ход из ориентации "слева направо"
 	{
 		switch (direction) {
-		case 0:
+		case MoveDirection.Right:
 			j_left_top += 2;
 			break;
-		case 2:
+		case MoveDirection.Left:
 			j_left_top -= 2;
 			break;
-		case 3:
+		case MoveDirection.Backward:
 			i_left_top -= 2;
 			orient = ObjOrient.Fallen; // ориентация меняется на "лежачую"
 			break;
-		case 1:
+		case MoveDirection.Forward:
 			i_left_top++;
 			orient = ObjOrient.Fallen;
 			break;
+		default:
+			throw new NotImplementedException("Invalid MoveDirection");
 		}
 	}
 
-	private void MoveFromForwardOrnt(int direction) // ход из ориентации "назад-вперёд"
+	private void MoveFromForwardOrnt(MoveDirection direction) // ход из ориентации "назад-вперёд"
 	{
 		switch (direction) {
-		case 0:
+		case MoveDirection.Right:
 			j_left_top++;
 			orient = ObjOrient.Fallen;
 			break;
-		case 2:
+		case MoveDirection.Left:
 			j_left_top-=2;
 			orient = ObjOrient.Fallen;
 			break;
-		case 3:
+		case MoveDirection.Backward:
 			i_left_top -= 2;
 			break;
-		case 1:
+		case MoveDirection.Forward:
 			i_left_top+=2;
 			break;
+		default:
+			throw new NotImplementedException("Invalid MoveDirection");
 		}
 	}
 
-	private void MoveFromSquare(int direction) // ход из лежачей ориентации
+	private void MoveFromSquare(MoveDirection direction) // ход из лежачей ориентации
 	{
 		switch (direction) {
-		case 0:
+		case MoveDirection.Right:
 			j_left_top+=2;
 			orient = ObjOrient.ForwardToBehind;
 			break;
-		case 2:
+		case MoveDirection.Left:
 			j_left_top--;
 			orient = ObjOrient.ForwardToBehind;
 			break;
-		case 3:
+		case MoveDirection.Backward:
 			i_left_top--;
 			orient = ObjOrient.LeftToRight;
 			break;
-		case 1:
+		case MoveDirection.Forward:
 			i_left_top += 2;
 			orient = ObjOrient.LeftToRight;
 			break;
+		default:
+			throw new NotImplementedException("Invalid MoveDirection");
 		}
 	}
 
-	public void MakeMove(int direction)
+	public void MakeMove(MoveDirection direction)
 	{
-		// TODO: заменить то что ниже на енум
-		// direction: 0 - вправо, 1 - вперёд, 2 - влево, 3 - назад
-
 		switch (orient) {
 		// для каждой ориентации - свои правила
 		case ObjOrient.LeftToRight:

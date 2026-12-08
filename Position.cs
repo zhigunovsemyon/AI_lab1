@@ -129,7 +129,14 @@ internal static class Position // класс ИГРОВОЕ ПОЛЕ
 			closed.AddToList(ps.State, ps.Pointer);
 
 			// порождение новых состояний - пытаемся сделать всевозможные ходы из данного состояния
-			for (int direction = 0; direction <= 3; direction++) {
+			MoveDirection[] directions =
+			[
+				MoveDirection.Right,
+				MoveDirection.Forward,
+				MoveDirection.Left,
+				MoveDirection.Backward
+			];
+			foreach (var direction in directions) {
 				temp = ps.State.GetNewState(direction);
 
 				// если ход в направлении direction был не допустимым
