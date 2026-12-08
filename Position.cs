@@ -108,8 +108,7 @@ internal static class Position // класс ИГРОВОЕ ПОЛЕ
 		var opened = new StateList();
 		var closed = new StateList();
 
-		State? temp = new State(initial);
-		opened.InitList(temp);
+		opened.InitList(new State(initial));
 
 		Meryalka m = new Meryalka();
 
@@ -137,7 +136,7 @@ internal static class Position // класс ИГРОВОЕ ПОЛЕ
 				MoveDirection.Backward
 			];
 			foreach (var direction in directions) {
-				temp = ps.State.GetNewState(direction);
+				var temp = ps.State.GetNewState(direction);
 
 				// если ход в направлении direction был не допустимым
 				if (temp == null) {

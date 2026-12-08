@@ -116,7 +116,7 @@ internal class MegaSkafff (int iLeftTop, int jLeftTop, ObjOrient orient)
 	{
 		List<int> pairs = [];
 
-		if (orient == ObjOrient.Fallen || orient == ObjOrient.LeftToRight) {
+		if (orient is ObjOrient.Fallen or ObjOrient.LeftToRight) {
 			pairs.Add(i_left_top);
 			pairs.Add(j_left_top + 1);
 		}
@@ -124,12 +124,12 @@ internal class MegaSkafff (int iLeftTop, int jLeftTop, ObjOrient orient)
 		pairs.Add(i_left_top);
 		pairs.Add(j_left_top);
 
-		if (orient == ObjOrient.Fallen) {
+		if (orient is ObjOrient.Fallen) {
 			pairs.Add(i_left_top + 1);
 			pairs.Add(j_left_top + 1);
 		}
 
-		if (orient == ObjOrient.Fallen || orient == ObjOrient.ForwardToBehind)
+		if (orient is ObjOrient.Fallen or ObjOrient.ForwardToBehind)
 		{
 			pairs.Add(i_left_top + 1);
 			pairs.Add(j_left_top);
