@@ -1,13 +1,12 @@
-﻿namespace AI_lab1
+﻿namespace AI_lab1;
+
+class PointedState // СОСТОЯНИЕ + УКАЗАТЕЛЬ (понадобится для работы со списками состояний)
 {
-	class PointedState // СОСТОЯНИЕ + УКАЗАТЕЛЬ (понадобится для работы со списками состояний)
+	public readonly State State;
+	public readonly int Pointer;
+	public PointedState(State state, int pointer)
 	{
-		public readonly State State;
-		public readonly int Pointer;
-		public PointedState(State state, int pointer)
-		{
-			Pointer = pointer;
-			State = state.GetCopy();
-		}
+		Pointer = pointer;
+		State = state.GetCopy();
 	}
 }

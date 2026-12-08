@@ -3,19 +3,18 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
 
-namespace AI_lab1
+namespace AI_lab1;
+
+static class Program
 {
-	static class Program
+	/// <summary>
+	/// Главная точка входа для приложения.
+	/// </summary>
+	[STAThread]
+	private static void Main ()
 	{
-		/// <summary>
-		/// Главная точка входа для приложения.
-		/// </summary>
-		[STAThread]
-		private static void Main ()
-		{
-			Application.EnableVisualStyles();
-			Application.SetCompatibleTextRenderingDefault(false);
-			Application.Run(new Form1());
-		}
+		Application.EnableVisualStyles();
+		Application.SetCompatibleTextRenderingDefault(false);
+		Application.Run(new Form1());
 	}
 }
