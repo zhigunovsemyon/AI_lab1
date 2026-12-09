@@ -23,7 +23,7 @@ internal class StateList // СПИСОК СОСТОЯНИЙ
 	}
 
 	// чтение одного состояния с извлечением
-	public PointedState? Extract (bool bfs)
+	public PointedState? Extract ()
 	{
 		if (IsEmpty()) {
 			return null;
@@ -31,7 +31,7 @@ internal class StateList // СПИСОК СОСТОЯНИЙ
 
 		// BFS = взять с противостоящей добавлению стороны,
 		// DFS = с той же
-		int index = (bfs) ? 0 : (_states.Count - 1);
+		int index = (_states.Count - 1);
 		PointedState ps = new PointedState(_states[index], _prev[index]);
 		_states.RemoveAt(index);
 		_prev.RemoveAt(index);

@@ -223,7 +223,7 @@ public partial class Form1 : Form
 		}
 	}
 
-	private void OnSolve (bool bfs)
+	private void OnSolve ()
 	{
 		string fileName = "level" + ((int)numericUpDown1.Value).ToString() + ".txt";
 
@@ -234,20 +234,18 @@ public partial class Form1 : Form
 
 		// TODO: пофиксить nullable
 		// ищем решение
-		var (m, solution) = Position.StupidSearch(bfs, _startSkafffPosition);
+		var (m, solution) = Position.StupidSearch(_startSkafffPosition);
 		_solution = solution;
 
 		_curState = solution.S.Count - 1; // назначаем отображаемое состояние
 		picState.Refresh();
 
-		txtResults.Text = (bfs) ? "Поиск в ширину" : "Поиск в глубину";
-		txtResults.Text += ", ходов: " + (solution.S.Count - 1) + ", мерялка: " + m.ToString();
+		txtResults.Text = "Поиск в глубину, ходов: " + (solution.S.Count - 1) + ", мерялка: " + m.ToString();
 
 		// запускаем таймер
 		timer1.Enabled = true;
 		timer1.Start();
 	}
 
-	private void btnBFS_Click (object sender, EventArgs e) => OnSolve(true);
-	private void btnDFS_Click (object sender, EventArgs e) => OnSolve(false);
+	private void btnDFS_Click (object sender, EventArgs e) => OnSolve();
 }

@@ -101,7 +101,7 @@ internal static class Position // класс ИГРОВОЕ ПОЛЕ
 
 	// неинформированный поиск
 	// false для поиска в глубину
-	public static (Meryalka, StateList?) StupidSearch (bool bfs, MegaSkafff? initial)
+	public static (Meryalka, StateList?) StupidSearch (MegaSkafff? initial)
 	{
 		ArgumentNullException.ThrowIfNull(initial);
 		// множества открытых и закрытых вершин
@@ -115,7 +115,7 @@ internal static class Position // класс ИГРОВОЕ ПОЛЕ
 		// пока список открытых вершин не опустел
 		while (!opened.IsEmpty()) {
 			// прочитать и удалить один элемент из списка открытых вершин
-			PointedState? ps = opened.Extract(bfs);
+			PointedState? ps = opened.Extract();
 			ArgumentNullException.ThrowIfNull(ps);
 
 			// если этот элемент - финальное состояние, решение найдено
