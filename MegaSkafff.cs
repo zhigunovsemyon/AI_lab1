@@ -25,6 +25,8 @@ internal class MegaSkafff (int iLeftTop, int jLeftTop, ObjOrient orient)
 
 	public override bool Equals(object? other) => this.Equals (other as MegaSkafff);
 
+	public override int GetHashCode () => HashCode.Combine(i_left_top, j_left_top, orient);
+
 
 	// ход из ориентации "слева направо"
 	private void MoveFromLeftOrient(MoveDirection direction)
