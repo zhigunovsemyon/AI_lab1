@@ -168,8 +168,7 @@ internal static class Field
 			}
 
 			foreach (var direction in Directions) {
-				var objPos = ps.State.GetCopy();
-				objPos.MakeMove(direction);
+				var objPos = ps.State.MakeMoved(direction);
 				// если это некорректный ход
 				if (BadPosition(objPos)) {
 					continue;

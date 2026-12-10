@@ -9,11 +9,11 @@ internal class MegaSkafff (int iLeftTop, int jLeftTop, ObjOrient orient)
 {
 	// координаты левой верхней занимаемой клетки
 	// (если рассматривать доску как матрицу, а не 3D - объект)
-	public int i_left_top = iLeftTop;
-	public int j_left_top = jLeftTop;
+	public readonly int i_left_top = iLeftTop;
+	public readonly int j_left_top = jLeftTop;
 
 	// ориентация
-	public ObjOrient orient = orient;
+	public readonly ObjOrient orient = orient;
 
 	public MegaSkafff GetCopy() => new (i_left_top, j_left_top, orient);
 
@@ -28,91 +28,51 @@ internal class MegaSkafff (int iLeftTop, int jLeftTop, ObjOrient orient)
 	public override int GetHashCode () => HashCode.Combine(i_left_top, j_left_top, orient);
 
 
+	// создать копию шкафа, сдвинутую на (di, dj)
+	private MegaSkafff Move (int di, int dj, ObjOrient newOrient)
+		=> new(i_left_top + di, j_left_top + dj, newOrient);
+
 	// ход из ориентации "слева направо"
-	private void MoveFromLeftOrient(MoveDirection direction)
-	{
-		switch (direction) {
-		case MoveDirection.Right:
-			j_left_top += 2;
-			break;
-		case MoveDirection.Left:
-			j_left_top -= 2;
-			break;
-		case MoveDirection.Backward:
-			i_left_top -= 2;
-			orient = ObjOrient.Lying; // ориентация меняется на "лежачую"
-			break;
-		case MoveDirection.Forward:
-			i_left_top++;
-			orient = ObjOrient.Lying;
-			break;
-		default:
-			throw new NotImplementedException("Invalid MoveDirection");
-		}
-	}
+	private MegaSkafff MoveFromLeftOrient (MoveDirection direction)
+		=> direction switch
+		{
+			MoveDirection.Right => Move(0, 2, orient),
+			MoveDirection.Left => Move(0, -2, orient),
+			MoveDirection.Backward => Move(-2, 0, ObjOrient.Lying), // ориентация меняется на "лежачую"
+			MoveDirection.Forward => Move(1, 0, ObjOrient.Lying),
+			_ => throw new NotImplementedException("Invalid MoveDirection")
+		};
 
-	private void MoveFromForwardOrnt(MoveDirection direction) // ход из ориентации "назад-вперёд"
-	{
-		switch (direction) {
-		case MoveDirection.Right:
-			j_left_top++;
-			orient = ObjOrient.Lying;
-			break;
-		case MoveDirection.Left:
-			j_left_top-=2;
-			orient = ObjOrient.Lying;
-			break;
-		case MoveDirection.Backward:
-			i_left_top -= 2;
-			break;
-		case MoveDirection.Forward:
-			i_left_top+=2;
-			break;
-		default:
-			throw new NotImplementedException("Invalid MoveDirection");
-		}
-	}
+	// ход из ориентации "назад-вперёд"
+	private MegaSkafff MoveFromForwardOrnt (MoveDirection direction)
+		=> direction switch
+		{
+			MoveDirection.Right => Move(0, 1, ObjOrient.Lying),
+			MoveDirection.Left => Move(0, -2, ObjOrient.Lying),
+			MoveDirection.Backward => Move(-2, 0, orient),
+			MoveDirection.Forward => Move(2, 0, orient),
+			_ => throw new NotImplementedException("Invalid MoveDirection")
+		};
 
-	private void MoveFromSquare(MoveDirection direction) // ход из лежачей ориентации
-	{
-		switch (direction) {
-		case MoveDirection.Right:
-			j_left_top+=2;
-			orient = ObjOrient.ForwardToBehind;
-			break;
-		case MoveDirection.Left:
-			j_left_top--;
-			orient = ObjOrient.ForwardToBehind;
-			break;
-		case MoveDirection.Backward:
-			i_left_top--;
-			orient = ObjOrient.LeftToRight;
-			break;
-		case MoveDirection.Forward:
-			i_left_top += 2;
-			orient = ObjOrient.LeftToRight;
-			break;
-		default:
-			throw new NotImplementedException("Invalid MoveDirection");
-		}
-	}
+	// ход из лежачей ориентации
+	private MegaSkafff MoveFromSquare (MoveDirection direction)
+		=> direction switch
+		{
+			MoveDirection.Right => Move(0, 2, ObjOrient.ForwardToBehind),
+			MoveDirection.Left => Move(0, -1, ObjOrient.ForwardToBehind),
+			MoveDirection.Backward => Move(-1, 0, ObjOrient.LeftToRight),
+			MoveDirection.Forward => Move(2, 0, ObjOrient.LeftToRight),
+			_ => throw new NotImplementedException("Invalid MoveDirection")
+		};
 
-	public void MakeMove(MoveDirection direction)
-	{
-		switch (orient) {
-		// для каждой ориентации - свои правила
-		case ObjOrient.LeftToRight:
-			MoveFromLeftOrient(direction);
-			return;
-		case ObjOrient.ForwardToBehind:
-			MoveFromForwardOrnt(direction);
-			return;
-		case ObjOrient.Lying:
-		default:
-			MoveFromSquare(direction);
-			break;
-		}
-	}
+	public MegaSkafff MakeMoved (MoveDirection direction)
+		=> orient switch
+		{
+			ObjOrient.ForwardToBehind => MoveFromForwardOrnt(direction),
+			ObjOrient.LeftToRight => MoveFromLeftOrient(direction),
+			ObjOrient.Lying => MoveFromSquare(direction),
+			_ => throw new NotImplementedException("Invalid MoveDirection")
+		};
 
 	public List <int> GetCoords() // получить список клеток, занимаемых шкафом
 	{
