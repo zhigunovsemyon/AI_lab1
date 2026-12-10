@@ -195,7 +195,7 @@ internal static class Position // класс ИГРОВОЕ ПОЛЕ
 	}
 
 	// список открытых вершин, который дополнительно хранит глубину каждой вершины
-	private sealed class DepthLimitedStateList
+	private class DepthLimitedStateList
 	{
 		private readonly StateList _states = new();
 
@@ -230,7 +230,7 @@ internal static class Position // класс ИГРОВОЕ ПОЛЕ
 	}
 
 	// для каждого встреченного состояния хранит наименьшую известную глубину
-	private sealed class DepthIndex (bool allowReexpand)
+	private class DepthIndex (bool allowReexpand)
 	{
 		private readonly List<State> _states = [];
 
