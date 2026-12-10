@@ -156,7 +156,7 @@ internal static class Position // класс ИГРОВОЕ ПОЛЕ
 
 			/* если эту вершину уже раскрывали на меньшей глубине, то у неё было
 			* больше оставшегося лимита - повторное раскрытие ничего не даст */
-			if (depth > depths.GetDepth(ps.State)) {
+			if (depth > depths.LowestDepthOfState(ps.State)) {
 				continue;
 			}
 
@@ -235,7 +235,7 @@ internal static class Position // класс ИГРОВОЕ ПОЛЕ
 		private readonly List<int> _depths = [];
 
 		// наименьшая известная глубина состояния
-		public int GetDepth (State state)
+		public int LowestDepthOfState (State state)
 		{
 			for (int index = 0; index < _states.Count; index++) {
 				if (_states[index].Equals(state)) {
