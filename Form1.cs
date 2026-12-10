@@ -204,7 +204,7 @@ public partial class Form1 : Form
 			return;
 		// если решение найдено - показать текущее состояние
 		default:
-			DrawState(_solution?.S[_curState].GetObjPos(), 5, 90, e.Graphics);
+			DrawState(_solution?.CopyAt(_curState), 5, 90, e.Graphics);
 			break;
 		}
 	}
@@ -219,7 +219,7 @@ public partial class Form1 : Form
 		// TODO: пофиксить nullable
 		// если следующего нет - к начальному
 		if (_curState == -1) {
-			_curState = _solution.S.Count - 1;
+			_curState = _solution.Count - 1;
 		}
 	}
 
@@ -243,11 +243,11 @@ public partial class Form1 : Form
 			: Field.DepthFirstSearch(_startSkafffPosition);
 		_solution = solution;
 
-		_curState = solution.S.Count - 1; // назначаем отображаемое состояние
+		_curState = solution.Count - 1; // назначаем отображаемое состояние
 		picState.Refresh();
 
 		txtResults.Text = "Поиск в глубину" + (methodFlag ? " с итеративным углублением" : "");
-		txtResults.Text += ", ходов: " + (solution.S.Count - 1) + Environment.NewLine;
+		txtResults.Text += ", ходов: " + (solution.Count - 1) + Environment.NewLine;
 		txtResults.Text += "Результаты измерений: " + m.ToString();
 
 		// запускаем таймер

@@ -137,8 +137,8 @@ internal static class Field
 		* поэтому улучшаем глубину только при поиске с лимитом */
 		var depths = new DepthIndex(limit != int.MaxValue);
 
-		opened.InitList(new State(initial));
-		depths.TryImprove(new State(initial), 0);
+		opened.InitList(initial);
+		depths.TryImprove(initial.GetCopy(), 0);
 
 		while (true) {
 			var (ps, depth) = opened.Extract();
@@ -147,7 +147,7 @@ internal static class Field
 				return null;
 			}
 
-			if (FinalPosition(ps.State.GetObjPos())) {
+			if (FinalPosition(ps.State)) {
 				m.EndO = opened.Count;
 				return StateList.GetFinalPath(closed, ps);
 			}
@@ -163,35 +163,33 @@ internal static class Field
 			/* вершины на предельной глубине не раскрываются -
 			* именно это и ограничивает поиск в глубину заданной глубиной */
 			if (depth >= limit) {
-				m.Update(opened.Count, closed.S.Count);
+				m.Update(opened.Count, closed.Count);
 				continue;
 			}
 
 			foreach (var direction in Directions) {
-				var objPos = ps.State.GetObjPos();
+				var objPos = ps.State.GetCopy();
 				objPos.MakeMove(direction);
 				// если это некорректный ход
-				if (Field.BadPosition(objPos)) {
+				if (BadPosition(objPos)) {
 					continue;
 				}
-
-				var temp = new State(objPos);
 
 				/* вершина принимается, только если она ещё не встречалась
 				или встретилась на большей глубине */
 				int nextDepth = depth + 1;
-				if (!depths.TryImprove(temp, nextDepth)) {
+				if (!depths.TryImprove(objPos, nextDepth)) {
 					continue;
 				}
 
 				/* в список открытых вершин помещаются вершины,
 					* которых нет в списках открытых и закрытых вершин */
-				int prev = closed.S.Count - 1;
-				opened.AddToList(temp, prev, nextDepth);
+				int prev = closed.Count - 1;
+				opened.AddToList(objPos, prev, nextDepth);
 			}
 
 			// обновление мерялки
-			m.Update(opened.Count, closed.S.Count);
+			m.Update(opened.Count, closed.Count);
 		}
 	}
 
@@ -202,15 +200,15 @@ internal static class Field
 
 		private readonly List<int> _depths = [];
 
-		public int Count => _states.S.Count;
+		public int Count => _states.Count;
 
-		public void InitList (State initial)
+		public void InitList (MegaSkafff initial)
 		{
 			_states.InitList(initial);
 			_depths.Add(0);
 		}
 
-		public void AddToList (State state, int prev, int depth)
+		public void AddToList (MegaSkafff state, int prev, int depth)
 		{
 			_states.AddToList(state, prev);
 			_depths.Add(depth);
@@ -223,20 +221,21 @@ internal static class Field
 				return (null, 0);
 			}
 
+			int depth = _depths[^1];
 			_depths.RemoveAt(_depths.Count - 1);
-			return (ps, _depths[^1]);
+			return (ps, depth);
 		}
 	}
 
 	// для каждого встреченного состояния хранит наименьшую известную глубину
 	private class DepthIndex (bool allowReexpand)
 	{
-		private readonly List<State> _states = [];
+		private readonly List<MegaSkafff> _states = [];
 
 		private readonly List<int> _depths = [];
 
 		// наименьшая известная глубина состояния
-		public int LowestDepthOfState (State state)
+		public int LowestDepthOfState (MegaSkafff state)
 		{
 			for (int index = 0; index < _states.Count; index++) {
 				if (_states[index].Equals(state)) {
@@ -250,7 +249,7 @@ internal static class Field
 		/* запоминает глубину состояния, если она меньше уже известной;
 		* возвращает false, если состояние уже известно на такой же
 		* или меньшей глубине (тогда новая ветвь бесполезна) */
-		public bool TryImprove (State state, int depth)
+		public bool TryImprove (MegaSkafff state, int depth)
 		{
 			for (int index = 0; index < _states.Count; index++) {
 				if (!_states[index].Equals(state)) {
