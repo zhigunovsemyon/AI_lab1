@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace AI_lab1;
 
@@ -100,69 +101,168 @@ internal static class Position // класс ИГРОВОЕ ПОЛЕ
 	}
 
 	// неинформированный поиск
-	// false для поиска в глубину
-	public static (Meryalka, StateList?) StupidSearch (MegaSkafff? initial)
+	public static (Meryalka, StateList?) DepthFirstSearch (MegaSkafff initial)
 	{
-		ArgumentNullException.ThrowIfNull(initial);
-		// множества открытых и закрытых вершин
-		var opened = new StateList();
+		return DepthLimitedSearch(initial, int.MaxValue);
+	}
+
+	public static (Meryalka, StateList?) DepthLimitedSearch (MegaSkafff initial, int limit)
+	{
+		var opened = new DepthLimitedStateList();
 		var closed = new StateList();
+		/* без ограничения глубины повторно раскрывать вершины не нужно,
+		* поэтому улучшаем глубину только при поиске с лимитом */
+		var depths = new DepthIndex(limit != int.MaxValue);
 
 		opened.InitList(new State(initial));
+		depths.TryImprove(new State(initial), 0);
 
 		Meryalka m = new Meryalka();
 
-		// пока список открытых вершин не опустел
-		while (!opened.IsEmpty()) {
-			// прочитать и удалить один элемент из списка открытых вершин
-			PointedState? ps = opened.Extract();
-			ArgumentNullException.ThrowIfNull(ps);
+		MoveDirection[] directions =
+		[
+			MoveDirection.Right,
+			MoveDirection.Forward,
+			MoveDirection.Left,
+			MoveDirection.Backward
+		];
+		while (true) {
+			PointedState? ps = opened.Extract(out int depth);
+			if (ps is null) {
+				// список O пуст, но решение не найдено (см ниже)
+				return (m,null);
+			}
 
-			// если этот элемент - финальное состояние, решение найдено
-			if (ps.State.StateIsFinal() == true) {
-				m.EndO = opened.S.Count;
+			if (ps.State.StateIsFinal()) {
+				m.EndO = opened.Count;
 				return (m, StateList.GetStateSpisok(closed, ps));
 			}
 
-			// добавить проверенное состояние в список закрытых
+			/* если эту вершину уже раскрывали на меньшей глубине, то у неё было
+			* больше оставшегося лимита - повторное раскрытие ничего не даст */
+			if (depth > depths.GetDepth(ps.State)) {
+				continue;
+			}
+
 			closed.AddToList(ps.State, ps.Pointer);
 
-			// порождение новых состояний - пытаемся сделать всевозможные ходы из данного состояния
-			MoveDirection[] directions =
-			[
-				MoveDirection.Right,
-				MoveDirection.Forward,
-				MoveDirection.Left,
-				MoveDirection.Backward
-			];
-			foreach (var direction in directions) {
-				var temp = ps.State.GetNewState(direction);
+			/* вершины на предельной глубине не раскрываются -
+			* именно это и ограничивает поиск в глубину заданной глубиной */
+			if (depth < limit) {
+				foreach (var direction in directions) {
+					var temp = ps.State.GetNewState(direction);
 
-				// если ход в направлении direction был не допустимым
-				if (temp == null) {
-					continue;
+					if (temp is null) {
+						continue;
+					}
+
+					/* вершина принимается, только если она ещё не встречалась
+					* или встретилась на большей глубине (то есть с меньшим
+					* оставшимся лимитом), иначе новая ветвь заведомо не нужна */
+					int nextDepth = depth + 1;
+					if (!depths.TryImprove(temp, nextDepth)) {
+						continue;
+					}
+
+					/* в список открытых вершин помещаются вершины,
+					* которых нет в списках открытых и закрытых вершин */
+					int prev = closed.S.Count - 1;
+					opened.AddToList(temp, prev, nextDepth);
 				}
-
-				// есть ли вершина в списке закрытых?
-				if (closed.FindState(temp)) {
-					continue;
-				}
-
-				// есть ли вершина в списке открытых?
-				if (opened.FindState(temp)) {
-					continue;
-				}
-
-				/* в список открытых вершин помещаются вершины,
-				* которых нет в списках открытых и закрытых вершин */
-				int prev = closed.S.Count - 1;
-				opened.AddToList(temp, prev);
 			}
 
 			// обновление мерялки
-			m.Update(opened.S.Count, closed.S.Count);
+			m.Update(opened.Count, closed.S.Count);
+		}
+	}
+
+	// список открытых вершин, который дополнительно хранит глубину каждой вершины
+	private sealed class DepthLimitedStateList
+	{
+		private readonly StateList _states = new();
+
+		private readonly List<int> _depths = [];
+
+		public int Count => _states.S.Count;
+
+		public void InitList (State initial)
+		{
+			_states.InitList(initial);
+			_depths.Add(0);
 		}
 
-		return (m,null); // если решение не найдено
+		public void AddToList (State state, int prev, int depth)
+		{
+			_states.AddToList(state, prev);
+			_depths.Add(depth);
+		}
+
+		public PointedState? Extract (out int depth)
+		{
+			depth = 0;
+			PointedState? ps = _states.Extract();
+			if (ps is null) {
+				return null;
+			}
+
+			depth = _depths[^1];
+			_depths.RemoveAt(_depths.Count - 1);
+			return ps;
+		}
+	}
+
+	// для каждого встреченного состояния хранит наименьшую известную глубину
+	private sealed class DepthIndex (bool allowReexpand)
+	{
+		private readonly List<State> _states = [];
+
+		private readonly List<int> _depths = [];
+
+		// наименьшая известная глубина состояния
+		public int GetDepth (State state)
+		{
+			for (int index = 0; index < _states.Count; index++) {
+				if (_states[index].Equals(state)) {
+					return _depths[index];
+				}
+			}
+
+			return int.MaxValue;
+		}
+
+		/* запоминает глубину состояния, если она меньше уже известной;
+		* возвращает false, если состояние уже известно на такой же
+		* или меньшей глубине (тогда новая ветвь бесполезна) */
+		public bool TryImprove (State state, int depth)
+		{
+			for (int index = 0; index < _states.Count; index++) {
+				if (_states[index].Equals(state)) {
+					if (!allowReexpand || _depths[index] <= depth) {
+						return false;
+					}
+
+					_depths[index] = depth;
+					return true;
+				}
+			}
+
+			_states.Add(state.GetCopy());
+			_depths.Add(depth);
+			return true;
+		}
+	}
+
+	public static (Meryalka, StateList?) IterativeDeepeningDepthFirstSearch (MegaSkafff initial)
+	{
+		StateList? solution = null;
+		Meryalka? m = null;
+		for (int limit = 0; limit >= 0; limit++) {
+			var (roundM, sol) = DepthLimitedSearch(initial, limit);
+			m = roundM;
+			if (sol is not null) {
+				return (m, sol);
+			}
+		}
+		return (m,null);
 	}
 }
