@@ -11,6 +11,7 @@ namespace AI_lab1;
 public partial class Form1 : Form
 {
 	private const int SquareWidth = 20;
+	private const float F = 0.707f;
 
 	private static readonly Color SkaffColour = Color.Gray;
 	private static readonly Color TargetColour = Color.Yellow;
@@ -98,10 +99,10 @@ public partial class Form1 : Form
 		PointF[] points = new PointF[8];
 
 		// вычисляем, как должны располагаться нижние 4 вершины на 2D устройстве
-		points[0] = new PointF((float)x0, (float)y0);
-		points[1] = new PointF((float)(x0 + SquareWidth), (float)y0);
-		points[2] = new PointF((float)(x0 + 0.707 * SquareWidth), (float)(y0 + 0.707 * SquareWidth));
-		points[3] = new PointF(points[2].X + (float)SquareWidth, points[2].Y);
+		points[0] = new PointF(x0, y0);
+		points[1] = new PointF((x0 + SquareWidth), y0);
+		points[2] = new PointF(x0 + F * SquareWidth, y0 + F * SquareWidth);
+		points[3] = new PointF(points[2].X + SquareWidth, points[2].Y);
 
 		// вычисляем, как должны располагаться верхние 4 вершины на 2D устройстве
 		for (var i = 0; i < 4; i++) {
@@ -134,8 +135,8 @@ public partial class Form1 : Form
 			int j = occupiedCells[num + 1];
 
 			// координаты опорной вершины куба на 2D устройстве
-			int cur_x_top = (int)(x_top + (0.707 * SquareWidth * i) + (j * SquareWidth));
-			int cur_y_top = (int)(y_top + 0.707 * (i * SquareWidth));
+			int cur_x_top = (int)(x_top + (F * SquareWidth * i) + (j * SquareWidth));
+			int cur_y_top = (int)(y_top + F * (i * SquareWidth));
 
 			// рисуем куб
 			DrawMegaCube(cur_x_top, cur_y_top, g, SkaffColour, SkaffColour);
@@ -162,16 +163,16 @@ public partial class Form1 : Form
 		// рисуем клетки игрового поля
 		for (int i = 0; i < Field.NRows; i++) {
 			for (int j = Field.NCols - 1; j >= 0; j--) {
-				// координаты опорной вершины куба на 2D устройстве
-				int cur_x_top = (int)((double)x_top + (double)(0.707 * SquareWidth * i) +
-							(double)(j * SquareWidth));
-				int cur_y_top = (int)((double)y_top + 0.707 * (double)(i * SquareWidth));
-
 				var curCell = Field.Cells[i, j];
 
-				if (curCell == FieldType.Forbidden) {
+				if (curCell is FieldType.Forbidden) {
 					continue;
 				}
+
+				// координаты опорной вершины куба на 2D устройстве
+				int cur_x_top = (int)(x_top + (F * SquareWidth * i) + (j * SquareWidth));
+				int cur_y_top = (int)(y_top + (F * i * SquareWidth));
+
 
 				DrawMegaCube(cur_x_top, cur_y_top, g, GetColor(curCell), SideColour);
 			}
