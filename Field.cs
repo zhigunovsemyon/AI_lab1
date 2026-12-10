@@ -46,7 +46,7 @@ internal static class Field
 	}
 
 	// является ли расположение gobject недопустимым для шкафа?
-	public static bool BadPosition(MegaSkafff gobject)
+	private static bool BadPosition(MegaSkafff gobject)
 	{
 		switch (gobject.orient) {
 		// ориентация "слева направо": i фиксирован, j - 2 значения
@@ -89,7 +89,7 @@ internal static class Field
 	}
 
 	// является ли расположение gobject целевым для шкафа?
-	public static bool FinalPosition(MegaSkafff gobject)
+	private static bool FinalPosition(MegaSkafff gobject)
 	{
 		switch (gobject.orient) {
 		// ориентация "слева направо": i фиксирован, j - 2 значения
@@ -147,7 +147,7 @@ internal static class Field
 				return null;
 			}
 
-			if (ps.State.StateIsFinal()) {
+			if (FinalPosition(ps.State.GetObjPos())) {
 				m.EndO = opened.Count;
 				return StateList.GetFinalPath(closed, ps);
 			}
@@ -168,11 +168,14 @@ internal static class Field
 			}
 
 			foreach (var direction in Directions) {
-				var temp = ps.State.GetNewState(direction);
-
-				if (temp is null) {
+				var objPos = ps.State.GetObjPos();
+				objPos.MakeMove(direction);
+				// если это некорректный ход
+				if (Field.BadPosition(objPos)) {
 					continue;
 				}
+
+				var temp = new State(objPos);
 
 				/* вершина принимается, только если она ещё не встречалась
 				или встретилась на большей глубине */
