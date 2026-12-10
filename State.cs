@@ -12,7 +12,7 @@ internal class State (MegaSkafff objPos) : IEquatable<State>
 	public override bool Equals (object? other) => _objPos.Equals((other as State)?._objPos);
 
 	// является ли состояние конечным?
-	public bool StateIsFinal () => Position.FinalPosition(_objPos);
+	public bool StateIsFinal () => Field.FinalPosition(_objPos);
 
 	// клонирование
 	public State GetCopy () => new State(this._objPos);
@@ -22,7 +22,7 @@ internal class State (MegaSkafff objPos) : IEquatable<State>
 	{
 		var nextState = new State(_objPos);
 		nextState._objPos.MakeMove(direction); // делаем ход
-		return (Position.BadPosition(nextState._objPos))
+		return (Field.BadPosition(nextState._objPos))
 			? null // если это некорректный ход
 			: nextState;
 	}

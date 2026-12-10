@@ -39,21 +39,21 @@ public partial class Form1 : Form
 	private void GetRow (string row, int i) // распарсивание данных об i-ой строке игрового поля
 	{
 		string[] splitter = row.Split(' ');
-		ArgumentNullException.ThrowIfNull(Position.Cells);
-		for (int j = 0; j < Position.NCols; j++) {
+		ArgumentNullException.ThrowIfNull(Field.Cells);
+		for (int j = 0; j < Field.NCols; j++) {
 			switch (splitter[j]) {
 			case "0":
-				Position.Cells[i, j] = FieldType.Forbidden;
+				Field.Cells[i, j] = FieldType.Forbidden;
 				break;
 			case "1":
-				Position.Cells[i, j] = FieldType.Usual;
+				Field.Cells[i, j] = FieldType.Usual;
 				break;
 			case "2":
-				Position.Cells[i, j] = FieldType.Aim;
-				Position.NAim++; // счётчик количества красных клеток
+				Field.Cells[i, j] = FieldType.Aim;
+				Field.NAim++; // счётчик количества красных клеток
 				break;
 			case "3":
-				Position.Cells[i, j] = FieldType.Usual;
+				Field.Cells[i, j] = FieldType.Usual;
 				Initial_i.Add(i);
 				Initial_j.Add(j);
 				break;
@@ -64,14 +64,14 @@ public partial class Form1 : Form
 	private void ReadTask (string fileName) // чтение самой задачи
 	{
 		string[] recs = File.ReadAllLines(fileName, Encoding.Default);
-		Position.NRows = recs.Length;
-		Position.NCols = (recs[0].Length + 1) / 2;
-		Position.Cells = new FieldType[Position.NRows, Position.NCols];
-		Position.NAim = 0;
+		Field.NRows = recs.Length;
+		Field.NCols = (recs[0].Length + 1) / 2;
+		Field.Cells = new FieldType[Field.NRows, Field.NCols];
+		Field.NAim = 0;
 
 		Initial_i = new List<int>();
 		Initial_j = new List<int>();
-		for (int i = 0; i < Position.NRows; i++) {
+		for (int i = 0; i < Field.NRows; i++) {
 			GetRow(recs[i], i);
 		}
 
@@ -156,18 +156,18 @@ public partial class Form1 : Form
 	// отрисовка состояния
 	private static void DrawState (MegaSkafff? GamObj, int x_top, int y_top, Graphics g)
 	{
-		ArgumentNullException.ThrowIfNull(Position.Cells);
+		ArgumentNullException.ThrowIfNull(Field.Cells);
 		ArgumentNullException.ThrowIfNull(GamObj);
 
 		// рисуем клетки игрового поля
-		for (int i = 0; i < Position.NRows; i++) {
-			for (int j = Position.NCols - 1; j >= 0; j--) {
+		for (int i = 0; i < Field.NRows; i++) {
+			for (int j = Field.NCols - 1; j >= 0; j--) {
 				// координаты опорной вершины куба на 2D устройстве
 				int cur_x_top = (int)((double)x_top + (double)(0.707 * SquareWidth * i) +
 							(double)(j * SquareWidth));
 				int cur_y_top = (int)((double)y_top + 0.707 * (double)(i * SquareWidth));
 
-				var curCell = Position.Cells[i, j];
+				var curCell = Field.Cells[i, j];
 
 				if (curCell == FieldType.Forbidden) {
 					continue;
@@ -239,8 +239,8 @@ public partial class Form1 : Form
 		// ищем решение
 		ArgumentNullException.ThrowIfNull(_startSkafffPosition);
 		var (m, solution) = methodFlag
-			? Position.IterativeDeepeningDepthFirstSearch(_startSkafffPosition)
-			: Position.DepthFirstSearch(_startSkafffPosition);
+			? Field.IterativeDeepeningDepthFirstSearch(_startSkafffPosition)
+			: Field.DepthFirstSearch(_startSkafffPosition);
 		_solution = solution;
 
 		_curState = solution.S.Count - 1; // назначаем отображаемое состояние
