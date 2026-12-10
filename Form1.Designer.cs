@@ -35,6 +35,7 @@
 		timer1 = new System.Windows.Forms.Timer(components);
 		txtResults = new System.Windows.Forms.TextBox();
 		btnDFS = new System.Windows.Forms.Button();
+		buttonIDDFS = new System.Windows.Forms.Button();
 		((System.ComponentModel.ISupportInitialize)picState).BeginInit();
 		((System.ComponentModel.ISupportInitialize)numericUpDown1).BeginInit();
 		SuspendLayout();
@@ -53,7 +54,7 @@
 		// numericUpDown1
 		// 
 		numericUpDown1.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)204));
-		numericUpDown1.Location = new System.Drawing.Point(542, 77);
+		numericUpDown1.Location = new System.Drawing.Point(313, 76);
 		numericUpDown1.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
 		numericUpDown1.Maximum = new decimal(new int[] { 4, 0, 0, 0 });
 		numericUpDown1.Name = "numericUpDown1";
@@ -63,11 +64,11 @@
 		// label1
 		// 
 		label1.AutoSize = true;
-		label1.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)204));
-		label1.Location = new System.Drawing.Point(461, 83);
+		label1.Font = new System.Drawing.Font("Liberation Sans", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)204));
+		label1.Location = new System.Drawing.Point(235, 76);
 		label1.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
 		label1.Name = "label1";
-		label1.Size = new System.Drawing.Size(63, 16);
+		label1.Size = new System.Drawing.Size(70, 17);
 		label1.TabIndex = 7;
 		label1.Text = "Уровень";
 		// 
@@ -85,21 +86,34 @@
 		txtResults.Name = "txtResults";
 		txtResults.ReadOnly = true;
 		txtResults.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-		txtResults.Size = new System.Drawing.Size(745, 61);
+		txtResults.Size = new System.Drawing.Size(745, 53);
 		txtResults.TabIndex = 9;
 		// 
 		// btnDFS
 		// 
 		btnDFS.BackColor = System.Drawing.Color.White;
-		btnDFS.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Italic, System.Drawing.GraphicsUnit.Point, ((byte)204));
-		btnDFS.Location = new System.Drawing.Point(609, 70);
+		btnDFS.Font = new System.Drawing.Font("Liberation Sans", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)204));
+		btnDFS.Location = new System.Drawing.Point(380, 61);
 		btnDFS.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
 		btnDFS.Name = "btnDFS";
-		btnDFS.Size = new System.Drawing.Size(150, 39);
+		btnDFS.Size = new System.Drawing.Size(160, 47);
 		btnDFS.TabIndex = 10;
-		btnDFS.Text = "Поиск решения";
+		btnDFS.Text = "Поиск в глубину";
 		btnDFS.UseVisualStyleBackColor = false;
 		btnDFS.Click += btnDFS_Click;
+		// 
+		// buttonIDDFS
+		// 
+		buttonIDDFS.BackColor = System.Drawing.Color.White;
+		buttonIDDFS.Font = new System.Drawing.Font("Liberation Sans", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)204));
+		buttonIDDFS.Location = new System.Drawing.Point(548, 61);
+		buttonIDDFS.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+		buttonIDDFS.Name = "buttonIDDFS";
+		buttonIDDFS.Size = new System.Drawing.Size(211, 47);
+		buttonIDDFS.TabIndex = 11;
+		buttonIDDFS.Text = "Поиск в глубину с итеративным углублением";
+		buttonIDDFS.UseVisualStyleBackColor = false;
+		buttonIDDFS.Click += buttonIDDFS_Click;
 		// 
 		// Form1
 		// 
@@ -107,6 +121,7 @@
 		AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
 		BackColor = System.Drawing.Color.White;
 		ClientSize = new System.Drawing.Size(774, 666);
+		Controls.Add(buttonIDDFS);
 		Controls.Add(btnDFS);
 		Controls.Add(txtResults);
 		Controls.Add(label1);
@@ -123,7 +138,9 @@
 		PerformLayout();
 	}
 
-        #endregion
+	private System.Windows.Forms.Button buttonIDDFS;
+
+	#endregion
 
         private System.Windows.Forms.PictureBox picState;
         private System.Windows.Forms.NumericUpDown numericUpDown1;

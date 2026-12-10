@@ -223,7 +223,10 @@ public partial class Form1 : Form
 		}
 	}
 
-	private void OnSolve ()
+	/// <summary>  Вызов функции поиска </summary>
+	/// <param name="methodFlag">true для IDDFS, false для DFS</param>
+	/// <exception cref="ArgumentNullException"></exception>
+	private void OnSolve (bool methodFlag)
 	{
 		string fileName = "level" + ((int)numericUpDown1.Value).ToString() + ".txt";
 
@@ -234,18 +237,24 @@ public partial class Form1 : Form
 
 		// TODO: пофиксить nullable
 		// ищем решение
-		var (m, solution) = Position.StupidSearch(_startSkafffPosition);
+		ArgumentNullException.ThrowIfNull(_startSkafffPosition);
+		var (m, solution) = methodFlag
+			? Position.IterativeDeepeningDepthFirstSearch(_startSkafffPosition)
+			: Position.DepthFirstSearch(_startSkafffPosition);
 		_solution = solution;
 
 		_curState = solution.S.Count - 1; // назначаем отображаемое состояние
 		picState.Refresh();
 
-		txtResults.Text = "Поиск в глубину, ходов: " + (solution.S.Count - 1) + ", мерялка: " + m.ToString();
+		txtResults.Text = "Поиск в глубину" + (methodFlag ? "с итеративным углублением" : "");
+		txtResults.Text += ", ходов: " + (solution.S.Count - 1) + ", мерялка: " + m.ToString();
 
 		// запускаем таймер
 		timer1.Enabled = true;
 		timer1.Start();
 	}
 
-	private void btnDFS_Click (object sender, EventArgs e) => OnSolve();
+	private void btnDFS_Click (object sender, EventArgs e) => OnSolve(false);
+
+	private void buttonIDDFS_Click (object sender, EventArgs e) => OnSolve(true);
 }
