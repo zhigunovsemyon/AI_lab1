@@ -254,14 +254,18 @@ internal static class Position // класс ИГРОВОЕ ПОЛЕ
 		public bool TryImprove (State state, int depth)
 		{
 			for (int index = 0; index < _states.Count; index++) {
-				if (_states[index].Equals(state)) {
-					if (!allowReexpand || _depths[index] <= depth) {
-						return false;
-					}
-
-					_depths[index] = depth;
-					return true;
+				if (!_states[index].Equals(state)) {
+					continue;
 				}
+
+				// уже известна на такой же/меньшей глубине
+				if (!allowReexpand || (_depths[index] <= depth)) {
+					return false;
+				}
+
+				// можно улучшить глубину
+				_depths[index] = depth;
+				return true;
 			}
 
 			_states.Add(state.GetCopy());
