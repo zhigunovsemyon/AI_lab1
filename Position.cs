@@ -164,27 +164,29 @@ internal static class Position // класс ИГРОВОЕ ПОЛЕ
 
 			/* вершины на предельной глубине не раскрываются -
 			* именно это и ограничивает поиск в глубину заданной глубиной */
-			if (depth < limit) {
-				foreach (var direction in directions) {
-					var temp = ps.State.GetNewState(direction);
+			if (depth >= limit) {
+				m.Update(opened.Count, closed.S.Count);
+				continue;
+			}
 
-					if (temp is null) {
-						continue;
-					}
+			foreach (var direction in directions) {
+				var temp = ps.State.GetNewState(direction);
 
-					/* вершина принимается, только если она ещё не встречалась
-					* или встретилась на большей глубине (то есть с меньшим
-					* оставшимся лимитом), иначе новая ветвь заведомо не нужна */
-					int nextDepth = depth + 1;
-					if (!depths.TryImprove(temp, nextDepth)) {
-						continue;
-					}
-
-					/* в список открытых вершин помещаются вершины,
-					* которых нет в списках открытых и закрытых вершин */
-					int prev = closed.S.Count - 1;
-					opened.AddToList(temp, prev, nextDepth);
+				if (temp is null) {
+					continue;
 				}
+
+				/* вершина принимается, только если она ещё не встречалась
+				или встретилась на большей глубине */
+				int nextDepth = depth + 1;
+				if (!depths.TryImprove(temp, nextDepth)) {
+					continue;
+				}
+
+				/* в список открытых вершин помещаются вершины,
+					* которых нет в списках открытых и закрытых вершин */
+				int prev = closed.S.Count - 1;
+				opened.AddToList(temp, prev, nextDepth);
 			}
 
 			// обновление мерялки
