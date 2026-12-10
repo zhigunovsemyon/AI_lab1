@@ -246,8 +246,9 @@ public partial class Form1 : Form
 		_curState = solution.S.Count - 1; // назначаем отображаемое состояние
 		picState.Refresh();
 
-		txtResults.Text = "Поиск в глубину" + (methodFlag ? "с итеративным углублением" : "");
-		txtResults.Text += ", ходов: " + (solution.S.Count - 1) + ", мерялка: " + m.ToString();
+		txtResults.Text = "Поиск в глубину" + (methodFlag ? " с итеративным углублением" : "");
+		txtResults.Text += ", ходов: " + (solution.S.Count - 1) + Environment.NewLine;
+		txtResults.Text += "Результаты измерений: " + m.ToString();
 
 		// запускаем таймер
 		timer1.Enabled = true;
