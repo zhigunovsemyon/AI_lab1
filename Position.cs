@@ -106,6 +106,22 @@ internal static class Position // класс ИГРОВОЕ ПОЛЕ
 		return DepthLimitedSearch(initial, int.MaxValue);
 	}
 
+
+
+	public static (Meryalka, StateList?) IterativeDeepeningDepthFirstSearch (MegaSkafff initial)
+	{
+		StateList? solution = null;
+		Meryalka? m = null;
+		for (int limit = 0; limit >= 0; limit++) {
+			var (roundM, sol) = DepthLimitedSearch(initial, limit);
+			m = roundM;
+			if (sol is not null) {
+				return (m, sol);
+			}
+		}
+		return (m,null);
+	}
+
 	public static (Meryalka, StateList?) DepthLimitedSearch (MegaSkafff initial, int limit)
 	{
 		var opened = new DepthLimitedStateList();
@@ -250,19 +266,5 @@ internal static class Position // класс ИГРОВОЕ ПОЛЕ
 			_depths.Add(depth);
 			return true;
 		}
-	}
-
-	public static (Meryalka, StateList?) IterativeDeepeningDepthFirstSearch (MegaSkafff initial)
-	{
-		StateList? solution = null;
-		Meryalka? m = null;
-		for (int limit = 0; limit >= 0; limit++) {
-			var (roundM, sol) = DepthLimitedSearch(initial, limit);
-			m = roundM;
-			if (sol is not null) {
-				return (m, sol);
-			}
-		}
-		return (m,null);
 	}
 }
