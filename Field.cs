@@ -141,7 +141,7 @@ internal static class Field
 		depths.TryImprove(new State(initial), 0);
 
 		while (true) {
-			PointedState? ps = opened.Extract(out int depth);
+			var (ps, depth) = opened.Extract();
 			if (ps is null) {
 				// список O пуст, но решение не найдено (см ниже)
 				return null;
@@ -149,7 +149,7 @@ internal static class Field
 
 			if (ps.State.StateIsFinal()) {
 				m.EndO = opened.Count;
-				return StateList.GetStateSpisok(closed, ps);
+				return StateList.GetFinalPath(closed, ps);
 			}
 
 			/* если эту вершину уже раскрывали на меньшей глубине, то у неё было
@@ -213,17 +213,15 @@ internal static class Field
 			_depths.Add(depth);
 		}
 
-		public PointedState? Extract (out int depth)
+		public (PointedState?, int) Extract ()
 		{
-			depth = 0;
 			PointedState? ps = _states.Extract();
 			if (ps is null) {
-				return null;
+				return (null, 0);
 			}
 
-			depth = _depths[^1];
 			_depths.RemoveAt(_depths.Count - 1);
-			return ps;
+			return (ps, _depths[^1]);
 		}
 	}
 

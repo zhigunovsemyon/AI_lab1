@@ -29,9 +29,7 @@ internal class StateList // СПИСОК СОСТОЯНИЙ
 			return null;
 		}
 
-		// BFS = взять с противостоящей добавлению стороны,
-		// DFS = с той же
-		int index = (_states.Count - 1);
+		int index = _states.Count - 1;
 		PointedState ps = new PointedState(_states[index], _prev[index]);
 		_states.RemoveAt(index);
 		_prev.RemoveAt(index);
@@ -46,13 +44,13 @@ internal class StateList // СПИСОК СОСТОЯНИЙ
 	}
 
 	// получение пройденного пути из списка закрытых вершин
-	public static StateList GetStateSpisok (StateList closed, PointedState ps)
+	public static StateList GetFinalPath (StateList closed, PointedState finalState)
 	{
 		var solution = new StateList();
 
 		// добавляем в список финальное состояние
-		solution.AddToList(ps.State, ps.Pointer);
-		int pv = ps.Pointer;
+		int pv = finalState.Pointer;
+		solution.AddToList(finalState.State, pv);
 
 		/* добавляем прочие состояния, используя указатели (в итоге
 		первый элемент списка - финальное состояние, последний - начальное) */
