@@ -103,26 +103,25 @@ internal static class Position // класс ИГРОВОЕ ПОЛЕ
 	// неинформированный поиск
 	public static (Meryalka, StateList?) DepthFirstSearch (MegaSkafff initial)
 	{
-		return DepthLimitedSearch(initial, int.MaxValue);
+		var m = new Meryalka();
+		return (m,DepthLimitedSearch(m, initial, int.MaxValue));
 	}
 
 
 
 	public static (Meryalka, StateList?) IterativeDeepeningDepthFirstSearch (MegaSkafff initial)
 	{
-		StateList? solution = null;
-		Meryalka? m = null;
+		var m = new Meryalka();
 		for (int limit = 0; limit >= 0; limit++) {
-			var (roundM, sol) = DepthLimitedSearch(initial, limit);
-			m = roundM;
+			var sol = DepthLimitedSearch(m, initial, limit);
 			if (sol is not null) {
 				return (m, sol);
 			}
 		}
-		return (m,null);
+		return (m ,null);
 	}
 
-	public static (Meryalka, StateList?) DepthLimitedSearch (MegaSkafff initial, int limit)
+	public static StateList? DepthLimitedSearch (Meryalka m, MegaSkafff initial, int limit)
 	{
 		var opened = new DepthLimitedStateList();
 		var closed = new StateList();
@@ -132,8 +131,6 @@ internal static class Position // класс ИГРОВОЕ ПОЛЕ
 
 		opened.InitList(new State(initial));
 		depths.TryImprove(new State(initial), 0);
-
-		Meryalka m = new Meryalka();
 
 		MoveDirection[] directions =
 		[
@@ -146,12 +143,12 @@ internal static class Position // класс ИГРОВОЕ ПОЛЕ
 			PointedState? ps = opened.Extract(out int depth);
 			if (ps is null) {
 				// список O пуст, но решение не найдено (см ниже)
-				return (m,null);
+				return null;
 			}
 
 			if (ps.State.StateIsFinal()) {
 				m.EndO = opened.Count;
-				return (m, StateList.GetStateSpisok(closed, ps));
+				return StateList.GetStateSpisok(closed, ps);
 			}
 
 			/* если эту вершину уже раскрывали на меньшей глубине, то у неё было
