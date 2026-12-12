@@ -1,5 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
 
 namespace AI_lab1;
 
@@ -8,6 +11,55 @@ internal static class Field
 	public static int NRows, NCols; // размеры
 	public static int NAim; // число помеченных клеток
 	public static FieldType[,]? Cells = null; // само поле
+
+	public static MegaSkafff ReadTask (string fileName) // чтение самой задачи
+	{
+		string[] recs = File.ReadAllLines(fileName, Encoding.Default);
+		Field.NRows = recs.Length;
+		Field.NCols = (recs[0].Length + 1) / 2;
+		Field.Cells = new FieldType[Field.NRows, Field.NCols];
+		Field.NAim = 0;
+
+		// для сбора данных о нахождении шкафа при чтении исходного состояния
+		List<int> skaffCells_i = [];
+		List<int> skaffCells_j = [];
+
+		for (int i = 0; i < Field.NRows; i++) {
+			string[] splitter = recs[i].Split(' ');
+			ArgumentNullException.ThrowIfNull(Field.Cells);
+			for (int j = 0; j < Field.NCols; j++) {
+				switch (splitter[j]) {
+				case "0":
+					Field.Cells[i, j] = FieldType.Forbidden;
+					break;
+				case "1":
+					Field.Cells[i, j] = FieldType.Usual;
+					break;
+				case "2":
+					Field.Cells[i, j] = FieldType.Aim;
+					Field.NAim++; // счётчик количества красных клеток
+					break;
+				case "3":
+					Field.Cells[i, j] = FieldType.Usual;
+					skaffCells_i.Add(i);
+					skaffCells_j.Add(j);
+					break;
+				}
+			}
+		}
+
+		ObjOrient orient = ObjOrient.Lying;
+		// если шкаф занимает 2 клетки, ориентация точно не "лежачая"
+		if (skaffCells_i.Count == 2) {
+			// если все координаты i совпадают, ориентация "слева направо"
+			orient = (skaffCells_i.Min() == skaffCells_i.Max())
+				? ObjOrient.LeftToRight
+				: ObjOrient.ForwardToBehind;
+		}
+
+		return new MegaSkafff(skaffCells_i.Min(), skaffCells_j.Min(), orient);
+	}
+
 
 	private static bool Outside(int i, int j) // находится ли позиция (i, j) за пределами поля?
 	{

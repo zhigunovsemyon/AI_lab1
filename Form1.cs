@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Linq;
-using System.Text;
 using System.Windows.Forms;
 using System.IO;
 
@@ -31,55 +29,6 @@ public partial class Form1 : Form
 	public Form1 ()
 	{
 		InitializeComponent();
-		this.timer1.Interval = 1000;
-	}
-
-	private MegaSkafff ReadTask (string fileName) // чтение самой задачи
-	{
-		string[] recs = File.ReadAllLines(fileName, Encoding.Default);
-		Field.NRows = recs.Length;
-		Field.NCols = (recs[0].Length + 1) / 2;
-		Field.Cells = new FieldType[Field.NRows, Field.NCols];
-		Field.NAim = 0;
-
-		// для сбора данных о нахождении шкафа при чтении исходного состояния
-		List<int> skaffCells_i = [];
-		List<int> skaffCells_j = [];
-
-		for (int i = 0; i < Field.NRows; i++) {
-			string[] splitter = recs[i].Split(' ');
-			ArgumentNullException.ThrowIfNull(Field.Cells);
-			for (int j = 0; j < Field.NCols; j++) {
-				switch (splitter[j]) {
-				case "0":
-					Field.Cells[i, j] = FieldType.Forbidden;
-					break;
-				case "1":
-					Field.Cells[i, j] = FieldType.Usual;
-					break;
-				case "2":
-					Field.Cells[i, j] = FieldType.Aim;
-					Field.NAim++; // счётчик количества красных клеток
-					break;
-				case "3":
-					Field.Cells[i, j] = FieldType.Usual;
-					skaffCells_i.Add(i);
-					skaffCells_j.Add(j);
-					break;
-				}
-			}
-		}
-
-		ObjOrient orient = ObjOrient.Lying;
-		// если шкаф занимает 2 клетки, ориентация точно не "лежачая"
-		if (skaffCells_i.Count == 2) {
-			// если все координаты i совпадают, ориентация "слева направо"
-			orient = (skaffCells_i.Min() == skaffCells_i.Max())
-				? ObjOrient.LeftToRight
-				: ObjOrient.ForwardToBehind;
-		}
-
-		return new MegaSkafff(skaffCells_i.Min(), skaffCells_j.Min(), orient);
 	}
 
 
@@ -176,12 +125,11 @@ public partial class Form1 : Form
 		DrawGameObject(GamObj, x_top, y_top - SquareWidth, g); // рисуем шкаф
 	}
 
-	// при загрузке формы
 	private void Form1_Load (object sender, EventArgs e)
 	{
-		this.FormBorderStyle = FormBorderStyle.FixedSingle; // запретить resize
-		this.MaximizeBox = false; // запретить разворачивать окно
+		this.timer1.Interval = 1000;
 		timer1.Enabled = false; // сделать таймер пока что не тикающим
+
 		numericUpDown1.Maximum = Directory.GetFiles(Application.StartupPath,
 			"*.txt").Length - 1;
 	}
@@ -228,7 +176,7 @@ public partial class Form1 : Form
 		_curState = -1;
 		picState.Refresh();
 
-		_startSkafffPosition = ReadTask(fileName); // читаем задачу
+		_startSkafffPosition = Field.ReadTask(fileName); // читаем задачу
 
 		// TODO: пофиксить nullable
 		// ищем решение
