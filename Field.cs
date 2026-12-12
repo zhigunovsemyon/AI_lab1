@@ -6,39 +6,47 @@ namespace AI_lab1;
 
 internal static class Field
 {
-	public static int NRows, NCols; // размеры
-	public static int NAim; // число помеченных клеток
-	public static FieldType[,]? Cells = null; // само поле
+	public static (int,int) FieldSize => (_numRows, _numCols);
+
+	public static FieldType CellAt (int i, int j) => _cells[i, j];
+
+	private static int _numRows;
+	private static int _numCols;
+
+	private static FieldType[,]? _cells = null; // само поле
+
+	// число помеченных клеток
+	private static int _numGoal;
 
 	// чтение самой задачи
 	public static MegaSkafff ReadTask (string[] recs)
 	{
-		Field.NRows = recs.Length;
-		Field.NCols = (recs[0].Length + 1) / 2;
-		Field.Cells = new FieldType[Field.NRows, Field.NCols];
-		Field.NAim = 0;
+		Field._numRows = recs.Length;
+		Field._numCols = (recs[0].Length + 1) / 2;
+		Field._cells = new FieldType[Field._numRows, Field._numCols];
+		Field._numGoal = 0;
 
 		// для сбора данных о нахождении шкафа при чтении исходного состояния
 		List<int> skaffCells_i = [];
 		List<int> skaffCells_j = [];
 
-		for (int i = 0; i < Field.NRows; i++) {
+		for (int i = 0; i < Field._numRows; i++) {
 			string[] splitter = recs[i].Split(' ');
-			ArgumentNullException.ThrowIfNull(Field.Cells);
-			for (int j = 0; j < Field.NCols; j++) {
+			ArgumentNullException.ThrowIfNull(Field._cells);
+			for (int j = 0; j < Field._numCols; j++) {
 				switch (splitter[j]) {
 				case "0":
-					Field.Cells[i, j] = FieldType.Forbidden;
+					Field._cells[i, j] = FieldType.Forbidden;
 					break;
 				case "1":
-					Field.Cells[i, j] = FieldType.Usual;
+					Field._cells[i, j] = FieldType.Usual;
 					break;
 				case "2":
-					Field.Cells[i, j] = FieldType.Aim;
-					Field.NAim++; // счётчик количества красных клеток
+					Field._cells[i, j] = FieldType.Aim;
+					Field._numGoal++; // счётчик количества красных клеток
 					break;
 				case "3":
-					Field.Cells[i, j] = FieldType.Usual;
+					Field._cells[i, j] = FieldType.Usual;
 					skaffCells_i.Add(i);
 					skaffCells_j.Add(j);
 					break;
@@ -61,7 +69,7 @@ internal static class Field
 
 	private static bool Outside(int i, int j) // находится ли позиция (i, j) за пределами поля?
 	{
-		if (i < 0 || i >= NRows || j < 0 || j >= NCols) {
+		if (i < 0 || i >= _numRows || j < 0 || j >= _numCols) {
 			return true;
 		}
 
@@ -71,7 +79,7 @@ internal static class Field
 	// является ли расположение шкафа в области [i_min, i_max] x [j_min, j_max] недопустимым?
 	private static bool BadPosition(int i_min, int i_max, int j_min, int j_max)
 	{
-		ArgumentNullException.ThrowIfNull(Field.Cells);
+		ArgumentNullException.ThrowIfNull(Field._cells);
 		for (int i = i_min; i <= i_max; i++) {
 			for (int j = j_min; j <= j_max; j++) {
 				if (Outside(i, j) == true) {
@@ -79,7 +87,7 @@ internal static class Field
 				}
 
 				// запрещена постановка в пропасть
-				if (Cells[i, j] == FieldType.Forbidden) {
+				if (_cells[i, j] == FieldType.Forbidden) {
 					return true;
 				}
 			}
@@ -110,9 +118,9 @@ internal static class Field
 	// является ли расположение шкафа в области [i_min, i_max] x [j_min, j_max] целевым?
 	private static bool FinalPosition(int i_min, int i_max, int j_min, int j_max)
 	{
-		ArgumentNullException.ThrowIfNull(Field.Cells);
+		ArgumentNullException.ThrowIfNull(Field._cells);
 		// если число занимаемых шкафом клеток и целевых клеток различно, расположение точно не целевое
-		if ((i_max - i_min + 1) * (j_max - j_min + 1) != NAim) {
+		if ((i_max - i_min + 1) * (j_max - j_min + 1) != _numGoal) {
 			return false;
 		}
 
@@ -121,13 +129,13 @@ internal static class Field
 		int countAim = 0; // счётчик занимаемых шкафом помеченных полей
 		for (int i = i_min; i <= i_max; i++) {
 			for (int j = j_min; j <= j_max; j++) {
-				if (Cells[i, j] == FieldType.Aim) {
+				if (_cells[i, j] == FieldType.Aim) {
 					countAim++;
 				}
 			}
 		}
 
-		return (countAim == NAim);
+		return (countAim == _numGoal);
 	}
 
 	// является ли расположение gobject целевым для шкафа?

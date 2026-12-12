@@ -101,13 +101,13 @@ public partial class Form1 : Form
 	// отрисовка состояния
 	private static void DrawState (MegaSkafff? GamObj, int x_top, int y_top, Graphics g)
 	{
-		ArgumentNullException.ThrowIfNull(Field.Cells);
 		ArgumentNullException.ThrowIfNull(GamObj);
 
 		// рисуем клетки игрового поля
-		for (int i = 0; i < Field.NRows; i++) {
-			for (int j = Field.NCols - 1; j >= 0; j--) {
-				var curCell = Field.Cells[i, j];
+		var (nrows, ncols) = Field.FieldSize;
+		for (int i = 0; i < nrows; i++) {
+			for (int j = ncols - 1; j >= 0; j--) {
+				var curCell = Field.CellAt(i, j);
 
 				if (curCell is FieldType.Forbidden) {
 					continue;
