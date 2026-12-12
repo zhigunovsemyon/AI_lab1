@@ -135,19 +135,18 @@ public partial class Form1 : Form
 	// при перерисовке графического окна
 	private void picState_Paint (object sender, PaintEventArgs e)
 	{
-		ArgumentNullException.ThrowIfNull(_solution);
-		ArgumentNullException.ThrowIfNull(_level);
-
 		switch (_curState) {
 		// если ничего не нужно показывать
 		case -1:
 			return;
 		// если решение не найдено
 		case -2:
+			ArgumentNullException.ThrowIfNull(_level);
 			DrawState(_level.StartSkafff, 5, 90, e.Graphics); // начальная позиция
 			return;
 		// если решение найдено - показать текущее состояние
 		default:
+			ArgumentNullException.ThrowIfNull(_solution);
 			DrawState(_solution.CopyAt(_curState), 5, 90, e.Graphics);
 			break;
 		}
