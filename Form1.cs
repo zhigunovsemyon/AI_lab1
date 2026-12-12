@@ -20,6 +20,8 @@ public partial class Form1 : Form
 	// начальная позиция шкафа (загружается из файла задачи)
 	private MegaSkafff? _startSkafffPosition = null;
 
+	private Field? _level = null;
+
 	// TODO: возможно заменить енумом
 	// текущее отображаемое состояние (-1 - ничего не нужно отображать)
 	private int _curState = -1;
@@ -99,15 +101,15 @@ public partial class Form1 : Form
 			: TargetColour;
 
 	// отрисовка состояния
-	private static void DrawState (MegaSkafff? GamObj, int x_top, int y_top, Graphics g)
+	private void DrawState (MegaSkafff? GamObj, int x_top, int y_top, Graphics g)
 	{
 		ArgumentNullException.ThrowIfNull(GamObj);
 
 		// рисуем клетки игрового поля
-		var (nrows, ncols) = Field.FieldSize;
+		var (nrows, ncols) = _level.FieldSize;
 		for (int i = 0; i < nrows; i++) {
 			for (int j = ncols - 1; j >= 0; j--) {
-				var curCell = Field.CellAt(i, j);
+				var curCell = _level.CellAt(i, j);
 
 				if (curCell is FieldType.Forbidden) {
 					continue;
@@ -179,14 +181,16 @@ public partial class Form1 : Form
 
 		string[] recs = File.ReadAllLines(fileName, Encoding.Default);
 
-		_startSkafffPosition = Field.ReadTask(recs); // читаем задачу
+
+		var (startSkaffPos, level)	= Field.ReadTask(recs); // читаем задачу
+		_startSkafffPosition = startSkaffPos;
+		_level = level;
 
 		// TODO: пофиксить nullable
 		// ищем решение
-		ArgumentNullException.ThrowIfNull(_startSkafffPosition);
 		var (m, solution) = methodFlag
-			? Field.IterativeDeepeningDepthFirstSearch(_startSkafffPosition)
-			: Field.DepthFirstSearch(_startSkafffPosition);
+			? _level.IterativeDeepeningDepthFirstSearch(_startSkafffPosition)
+			: _level.DepthFirstSearch(_startSkafffPosition);
 		_solution = solution;
 
 		_curState = solution.Count - 1; // назначаем отображаемое состояние

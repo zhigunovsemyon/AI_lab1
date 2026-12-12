@@ -4,49 +4,57 @@ using System.Linq;
 
 namespace AI_lab1;
 
-internal static class Field
+internal class Field
 {
-	public static (int,int) FieldSize => (_numRows, _numCols);
+	public (int,int) FieldSize => (_numRows, _numCols);
 
-	public static FieldType CellAt (int i, int j) => _cells[i, j];
+	public FieldType CellAt (int i, int j) => _cells[i, j];
 
-	private static int _numRows;
-	private static int _numCols;
+	private readonly int _numRows;
+	private readonly int _numCols;
 
-	private static FieldType[,]? _cells = null; // само поле
+	// само поле
+	private readonly FieldType[,] _cells;
 
 	// число помеченных клеток
-	private static int _numGoal;
+	private readonly int _numGoal;
+
+	private Field (int numCols, int numRows, FieldType[,] cells, int numGoal)
+	{
+		_numCols = numCols;
+		_numRows = numRows;
+		_cells = cells;
+		_numGoal = numGoal;
+	}
 
 	// чтение самой задачи
-	public static MegaSkafff ReadTask (string[] recs)
+	public static (MegaSkafff, Field) ReadTask (string[] recs)
 	{
-		Field._numRows = recs.Length;
-		Field._numCols = (recs[0].Length + 1) / 2;
-		Field._cells = new FieldType[Field._numRows, Field._numCols];
-		Field._numGoal = 0;
+		var numRows = recs.Length;
+		var numCols = (recs[0].Length + 1) / 2;
+		var cells = new FieldType[numRows, numCols];
+		var numGoal = 0;
 
 		// для сбора данных о нахождении шкафа при чтении исходного состояния
 		List<int> skaffCells_i = [];
 		List<int> skaffCells_j = [];
 
-		for (int i = 0; i < Field._numRows; i++) {
+		for (int i = 0; i < numRows; i++) {
 			string[] splitter = recs[i].Split(' ');
-			ArgumentNullException.ThrowIfNull(Field._cells);
-			for (int j = 0; j < Field._numCols; j++) {
+			for (int j = 0; j < numCols; j++) {
 				switch (splitter[j]) {
 				case "0":
-					Field._cells[i, j] = FieldType.Forbidden;
+					cells[i, j] = FieldType.Forbidden;
 					break;
 				case "1":
-					Field._cells[i, j] = FieldType.Usual;
+					cells[i, j] = FieldType.Usual;
 					break;
 				case "2":
-					Field._cells[i, j] = FieldType.Aim;
-					Field._numGoal++; // счётчик количества красных клеток
+					cells[i, j] = FieldType.Aim;
+					numGoal++; // счётчик количества красных клеток
 					break;
 				case "3":
-					Field._cells[i, j] = FieldType.Usual;
+					cells[i, j] = FieldType.Usual;
 					skaffCells_i.Add(i);
 					skaffCells_j.Add(j);
 					break;
@@ -63,11 +71,13 @@ internal static class Field
 				: ObjOrient.ForwardToBehind;
 		}
 
-		return new MegaSkafff(skaffCells_i.Min(), skaffCells_j.Min(), orient);
+		var skafff = new MegaSkafff(skaffCells_i.Min(), skaffCells_j.Min(), orient);
+		var level = new Field(numCols, numRows, cells, numGoal);
+		return (skafff, level);
 	}
 
 
-	private static bool Outside(int i, int j) // находится ли позиция (i, j) за пределами поля?
+	private bool Outside(int i, int j) // находится ли позиция (i, j) за пределами поля?
 	{
 		if (i < 0 || i >= _numRows || j < 0 || j >= _numCols) {
 			return true;
@@ -77,9 +87,8 @@ internal static class Field
 	}
 
 	// является ли расположение шкафа в области [i_min, i_max] x [j_min, j_max] недопустимым?
-	private static bool BadPosition(int i_min, int i_max, int j_min, int j_max)
+	private bool BadPosition(int i_min, int i_max, int j_min, int j_max)
 	{
-		ArgumentNullException.ThrowIfNull(Field._cells);
 		for (int i = i_min; i <= i_max; i++) {
 			for (int j = j_min; j <= j_max; j++) {
 				if (Outside(i, j) == true) {
@@ -96,7 +105,7 @@ internal static class Field
 	}
 
 	// является ли расположение gobject недопустимым для шкафа?
-	private static bool BadPosition(MegaSkafff gobject)
+	private bool BadPosition(MegaSkafff gobject)
 	{
 		switch (gobject.orient) {
 		// ориентация "слева направо": i фиксирован, j - 2 значения
@@ -116,9 +125,8 @@ internal static class Field
 	}
 
 	// является ли расположение шкафа в области [i_min, i_max] x [j_min, j_max] целевым?
-	private static bool FinalPosition(int i_min, int i_max, int j_min, int j_max)
+	private bool FinalPosition(int i_min, int i_max, int j_min, int j_max)
 	{
-		ArgumentNullException.ThrowIfNull(Field._cells);
 		// если число занимаемых шкафом клеток и целевых клеток различно, расположение точно не целевое
 		if ((i_max - i_min + 1) * (j_max - j_min + 1) != _numGoal) {
 			return false;
@@ -139,7 +147,7 @@ internal static class Field
 	}
 
 	// является ли расположение gobject целевым для шкафа?
-	private static bool FinalPosition(MegaSkafff gobject)
+	private bool FinalPosition(MegaSkafff gobject)
 	{
 		switch (gobject.orient) {
 		// ориентация "слева направо": i фиксирован, j - 2 значения
@@ -159,7 +167,7 @@ internal static class Field
 	}
 
 	// неинформированный поиск
-	public static (Meryalka, StateList?) DepthFirstSearch (MegaSkafff initial)
+	public (Meryalka, StateList?) DepthFirstSearch (MegaSkafff initial)
 	{
 		var m = new Meryalka();
 		return (m,DepthLimitedSearch(m, initial, int.MaxValue));
@@ -167,7 +175,7 @@ internal static class Field
 
 
 
-	public static (Meryalka, StateList?) IterativeDeepeningDepthFirstSearch (MegaSkafff initial)
+	public (Meryalka, StateList?) IterativeDeepeningDepthFirstSearch (MegaSkafff initial)
 	{
 		var m = new Meryalka();
 		for (int limit = 0; limit >= 0; limit++) {
@@ -179,7 +187,7 @@ internal static class Field
 		return (m ,null);
 	}
 
-	public static StateList? DepthLimitedSearch (Meryalka m, MegaSkafff initial, int limit)
+	public StateList? DepthLimitedSearch (Meryalka m, MegaSkafff initial, int limit)
 	{
 		var opened = new DepthLimitedStateList();
 		var closed = new StateList();
