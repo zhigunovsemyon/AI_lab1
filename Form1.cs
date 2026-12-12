@@ -25,11 +25,8 @@ public partial class Form1 : Form
 	// текущее отображаемое состояние (-1 - ничего не нужно отображать)
 	private int _curState = -1;
 
-	// для сбора данных о нахождении шкафа при чтении исходного состояния
-	private List<int> Initial_i = [];
-	private List<int> Initial_j = [];
-
-	private StateList? _solution = new StateList(); // для хранения решения
+	// для хранения решения
+	private StateList? _solution = new StateList();
 
 	public Form1 ()
 	{
@@ -37,32 +34,7 @@ public partial class Form1 : Form
 		this.timer1.Interval = 1000;
 	}
 
-	private void GetRow (string row, int i) // распарсивание данных об i-ой строке игрового поля
-	{
-		string[] splitter = row.Split(' ');
-		ArgumentNullException.ThrowIfNull(Field.Cells);
-		for (int j = 0; j < Field.NCols; j++) {
-			switch (splitter[j]) {
-			case "0":
-				Field.Cells[i, j] = FieldType.Forbidden;
-				break;
-			case "1":
-				Field.Cells[i, j] = FieldType.Usual;
-				break;
-			case "2":
-				Field.Cells[i, j] = FieldType.Aim;
-				Field.NAim++; // счётчик количества красных клеток
-				break;
-			case "3":
-				Field.Cells[i, j] = FieldType.Usual;
-				Initial_i.Add(i);
-				Initial_j.Add(j);
-				break;
-			}
-		}
-	}
-
-	private void ReadTask (string fileName) // чтение самой задачи
+	private MegaSkafff ReadTask (string fileName) // чтение самой задачи
 	{
 		string[] recs = File.ReadAllLines(fileName, Encoding.Default);
 		Field.NRows = recs.Length;
@@ -70,22 +42,44 @@ public partial class Form1 : Form
 		Field.Cells = new FieldType[Field.NRows, Field.NCols];
 		Field.NAim = 0;
 
-		Initial_i = new List<int>();
-		Initial_j = new List<int>();
+		// для сбора данных о нахождении шкафа при чтении исходного состояния
+		List<int> skaffCells_i = [];
+		List<int> skaffCells_j = [];
+
 		for (int i = 0; i < Field.NRows; i++) {
-			GetRow(recs[i], i);
+			string[] splitter = recs[i].Split(' ');
+			ArgumentNullException.ThrowIfNull(Field.Cells);
+			for (int j = 0; j < Field.NCols; j++) {
+				switch (splitter[j]) {
+				case "0":
+					Field.Cells[i, j] = FieldType.Forbidden;
+					break;
+				case "1":
+					Field.Cells[i, j] = FieldType.Usual;
+					break;
+				case "2":
+					Field.Cells[i, j] = FieldType.Aim;
+					Field.NAim++; // счётчик количества красных клеток
+					break;
+				case "3":
+					Field.Cells[i, j] = FieldType.Usual;
+					skaffCells_i.Add(i);
+					skaffCells_j.Add(j);
+					break;
+				}
+			}
 		}
 
 		ObjOrient orient = ObjOrient.Lying;
 		// если шкаф занимает 2 клетки, ориентация точно не "лежачая"
-		if (Initial_i.Count == 2) {
+		if (skaffCells_i.Count == 2) {
 			// если все координаты i совпадают, ориентация "слева направо"
-			orient = (Initial_i.Min() == Initial_i.Max())
+			orient = (skaffCells_i.Min() == skaffCells_i.Max())
 				? ObjOrient.LeftToRight
 				: ObjOrient.ForwardToBehind;
 		}
 
-		_startSkafffPosition = new MegaSkafff(Initial_i.Min(), Initial_j.Min(), orient);
+		return new MegaSkafff(skaffCells_i.Min(), skaffCells_j.Min(), orient);
 	}
 
 
@@ -234,7 +228,7 @@ public partial class Form1 : Form
 		_curState = -1;
 		picState.Refresh();
 
-		ReadTask(fileName); // читаем задачу
+		_startSkafffPosition = ReadTask(fileName); // читаем задачу
 
 		// TODO: пофиксить nullable
 		// ищем решение
