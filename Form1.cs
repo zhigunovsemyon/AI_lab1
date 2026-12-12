@@ -17,7 +17,7 @@ public partial class Form1 : Form
 	private static readonly Color UsualColour = Color.Red;
 	private static readonly Color SideColour = Color.Pink;
 
-	private Field? _level = null;
+	private Level? _level = null;
 
 	// TODO: возможно заменить енумом
 	// текущее отображаемое состояние (-1 - ничего не нужно отображать)
@@ -178,7 +178,7 @@ public partial class Form1 : Form
 		picState.Refresh();
 
 		string[] recs = File.ReadAllLines(fileName, Encoding.Default);
-		_level = Field.ReadTask(recs);
+		_level = Level.ReadTask(recs);
 
 		// TODO: пофиксить nullable
 		// ищем решение

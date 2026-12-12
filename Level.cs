@@ -4,7 +4,7 @@ using System.Linq;
 
 namespace AI_lab1;
 
-internal class Field
+internal class Level
 {
 	// начальная позиция шкафа (загружается из файла задачи)
 	public readonly MegaSkafff StartSkafff;
@@ -22,7 +22,7 @@ internal class Field
 	// число помеченных клеток
 	private readonly int _numGoal;
 
-	private Field (int numCols, int numRows, FieldType[,] cells, int numGoal, MegaSkafff startSkafffPos)
+	private Level (int numCols, int numRows, FieldType[,] cells, int numGoal, MegaSkafff startSkafffPos)
 	{
 		_numCols = numCols;
 		_numRows = numRows;
@@ -32,7 +32,7 @@ internal class Field
 	}
 
 	// чтение самой задачи
-	public static Field ReadTask (string[] recs)
+	public static Level ReadTask (string[] recs)
 	{
 		var numRows = recs.Length;
 		var numCols = (recs[0].Length + 1) / 2;
@@ -76,7 +76,7 @@ internal class Field
 		}
 
 		var skafff = new MegaSkafff(skaffCells_i.Min(), skaffCells_j.Min(), orient);
-		var level = new Field(numCols, numRows, cells, numGoal, skafff);
+		var level = new Level(numCols, numRows, cells, numGoal, skafff);
 		return level;
 	}
 
