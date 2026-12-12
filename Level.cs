@@ -181,8 +181,9 @@ internal class Level
 
 	public (Meryalka, StateList?) IterativeDeepeningDepthFirstSearch (MegaSkafff initial)
 	{
+		var maxLimit = _numRows * _numCols * Enum.GetValues<ObjOrient>().Length;
 		var m = new Meryalka();
-		for (int limit = 0; limit >= 0; limit++) {
+		for (int limit = 0; limit >= 0 && limit < maxLimit; limit++) {
 			var sol = DepthLimitedSearch(m, initial, limit);
 			if (sol is not null) {
 				return (m, sol);
