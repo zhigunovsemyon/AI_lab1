@@ -194,7 +194,7 @@ internal class Level
 
 	public StateList? DepthLimitedSearch (Meryalka m, MegaSkafff initial, int limit)
 	{
-		if (_numGoal is not 2 or 4) {
+		if (_numGoal is not 2 and not 4) {
 			return null;
 		}
 
