@@ -157,6 +157,10 @@ public partial class Form1 : Form
 		picState.Refresh(); // показываем текущее состояние
 
 		// переходим к следующему состоянию
+		if (_curState == -2) {
+			return;
+		}
+
 		_curState--;
 
 		// TODO: пофиксить nullable
@@ -186,16 +190,23 @@ public partial class Form1 : Form
 			: _level.DepthFirstSearch(_level.StartSkafff);
 		_solution = solution;
 
-		_curState = solution.Count - 1; // назначаем отображаемое состояние
-		picState.Refresh();
-
 		txtResults.Text = "Поиск в глубину" + (methodFlag ? " с итеративным углублением" : "");
-		txtResults.Text += ", ходов: " + (solution.Count - 1) + Environment.NewLine;
-		txtResults.Text += "Результаты измерений: " + m.ToString();
 
 		// запускаем таймер
 		timer1.Enabled = true;
 		timer1.Start();
+
+		if (solution is null) {
+			txtResults.Text = "Решение не найдено!";
+			_curState = -2;
+			picState.Refresh();
+			return;
+		}
+		_curState = solution.Count - 1; // назначаем отображаемое состояние
+		picState.Refresh();
+		txtResults.Text += ", ходов: " + (solution.Count - 1) + Environment.NewLine;
+		txtResults.Text += "Результаты измерений: " + m.ToString();
+
 	}
 
 	private void btnDFS_Click (object sender, EventArgs e) => OnSolve(false);

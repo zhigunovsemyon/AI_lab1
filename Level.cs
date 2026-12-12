@@ -193,6 +193,10 @@ internal class Level
 
 	public StateList? DepthLimitedSearch (Meryalka m, MegaSkafff initial, int limit)
 	{
+		if (_numGoal is not 2 or 4) {
+			return null;
+		}
+
 		var opened = new DepthLimitedStateList();
 		var closed = new StateList();
 		/* без ограничения глубины повторно раскрывать вершины не нужно,
