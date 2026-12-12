@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Text;
 
 namespace AI_lab1;
 
@@ -12,9 +10,9 @@ internal static class Field
 	public static int NAim; // число помеченных клеток
 	public static FieldType[,]? Cells = null; // само поле
 
-	public static MegaSkafff ReadTask (string fileName) // чтение самой задачи
+	// чтение самой задачи
+	public static MegaSkafff ReadTask (string[] recs)
 	{
-		string[] recs = File.ReadAllLines(fileName, Encoding.Default);
 		Field.NRows = recs.Length;
 		Field.NCols = (recs[0].Length + 1) / 2;
 		Field.Cells = new FieldType[Field.NRows, Field.NCols];

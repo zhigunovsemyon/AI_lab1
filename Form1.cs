@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using System.IO;
+using System.Text;
 
 namespace AI_lab1;
 
@@ -176,7 +177,9 @@ public partial class Form1 : Form
 		_curState = -1;
 		picState.Refresh();
 
-		_startSkafffPosition = Field.ReadTask(fileName); // читаем задачу
+		string[] recs = File.ReadAllLines(fileName, Encoding.Default);
+
+		_startSkafffPosition = Field.ReadTask(recs); // читаем задачу
 
 		// TODO: пофиксить nullable
 		// ищем решение
