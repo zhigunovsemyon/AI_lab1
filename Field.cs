@@ -5,14 +5,6 @@ namespace AI_lab1;
 
 internal static class Field
 {
-	private static readonly MoveDirection[] Directions =
-	[
-		MoveDirection.Right,
-		MoveDirection.Forward,
-		MoveDirection.Left,
-		MoveDirection.Backward
-	];
-
 	public static int NRows, NCols; // размеры
 	public static int NAim; // число помеченных клеток
 	public static FieldType[,]? Cells = null; // само поле
@@ -167,7 +159,7 @@ internal static class Field
 				continue;
 			}
 
-			foreach (var direction in Directions) {
+			foreach (var direction in Enum.GetValues<MoveDirection>()) {
 				var objPos = ps.State.MakeMoved(direction);
 				// если это некорректный ход
 				if (BadPosition(objPos)) {
