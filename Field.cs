@@ -6,6 +6,9 @@ namespace AI_lab1;
 
 internal class Field
 {
+	// начальная позиция шкафа (загружается из файла задачи)
+	public readonly MegaSkafff StartSkafff;
+
 	public (int,int) FieldSize => (_numRows, _numCols);
 
 	public FieldType CellAt (int i, int j) => _cells[i, j];
@@ -19,16 +22,17 @@ internal class Field
 	// число помеченных клеток
 	private readonly int _numGoal;
 
-	private Field (int numCols, int numRows, FieldType[,] cells, int numGoal)
+	private Field (int numCols, int numRows, FieldType[,] cells, int numGoal, MegaSkafff startSkafffPos)
 	{
 		_numCols = numCols;
 		_numRows = numRows;
 		_cells = cells;
 		_numGoal = numGoal;
+		StartSkafff = startSkafffPos;
 	}
 
 	// чтение самой задачи
-	public static (MegaSkafff, Field) ReadTask (string[] recs)
+	public static Field ReadTask (string[] recs)
 	{
 		var numRows = recs.Length;
 		var numCols = (recs[0].Length + 1) / 2;
@@ -72,8 +76,8 @@ internal class Field
 		}
 
 		var skafff = new MegaSkafff(skaffCells_i.Min(), skaffCells_j.Min(), orient);
-		var level = new Field(numCols, numRows, cells, numGoal);
-		return (skafff, level);
+		var level = new Field(numCols, numRows, cells, numGoal, skafff);
+		return level;
 	}
 
 

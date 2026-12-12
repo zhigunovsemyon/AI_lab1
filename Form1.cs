@@ -17,9 +17,6 @@ public partial class Form1 : Form
 	private static readonly Color UsualColour = Color.Red;
 	private static readonly Color SideColour = Color.Pink;
 
-	// начальная позиция шкафа (загружается из файла задачи)
-	private MegaSkafff? _startSkafffPosition = null;
-
 	private Field? _level = null;
 
 	// TODO: возможно заменить енумом
@@ -72,10 +69,10 @@ public partial class Form1 : Form
 	}
 
 	// отрисовать шкаф
-	private static void DrawGameObject (MegaSkafff GamObj, int x_top, int y_top, Graphics g)
+	private static void DrawGameObject (MegaSkafff skafff, int x_top, int y_top, Graphics g)
 	{
 		// получить список клеток, занимаемых шкафом
-		var occupiedCells = GamObj.GetCoords();
+		var occupiedCells = skafff.GetCoords();
 		for (int num = 0; num < occupiedCells.Count; num += 2) {
 			int i = occupiedCells[num];
 			int j = occupiedCells[num + 1];
@@ -88,7 +85,7 @@ public partial class Form1 : Form
 			DrawMegaCube(cur_x_top, cur_y_top, g, SkaffColour, SkaffColour);
 
 			// если ориентация не "лежачая", сверху ещё куб, располагается выше на sq_width, чем нижний
-			if (GamObj.orient != ObjOrient.Lying) {
+			if (skafff.orient != ObjOrient.Lying) {
 				DrawMegaCube(cur_x_top, cur_y_top - SquareWidth, g, SkaffColour, SkaffColour);
 			}
 		}
@@ -101,10 +98,8 @@ public partial class Form1 : Form
 			: TargetColour;
 
 	// отрисовка состояния
-	private void DrawState (MegaSkafff? GamObj, int x_top, int y_top, Graphics g)
+	private void DrawState (MegaSkafff skafff, int x_top, int y_top, Graphics g)
 	{
-		ArgumentNullException.ThrowIfNull(GamObj);
-
 		// рисуем клетки игрового поля
 		var (nrows, ncols) = _level.FieldSize;
 		for (int i = 0; i < nrows; i++) {
@@ -125,7 +120,7 @@ public partial class Form1 : Form
 		}
 
 		// рисуем наш шкафчик
-		DrawGameObject(GamObj, x_top, y_top - SquareWidth, g); // рисуем шкаф
+		DrawGameObject(skafff, x_top, y_top - SquareWidth, g); // рисуем шкаф
 	}
 
 	private void Form1_Load (object sender, EventArgs e)
@@ -140,17 +135,20 @@ public partial class Form1 : Form
 	// при перерисовке графического окна
 	private void picState_Paint (object sender, PaintEventArgs e)
 	{
+		ArgumentNullException.ThrowIfNull(_solution);
+		ArgumentNullException.ThrowIfNull(_level);
+
 		switch (_curState) {
 		// если ничего не нужно показывать
 		case -1:
 			return;
 		// если решение не найдено
 		case -2:
-			DrawState(_startSkafffPosition, 5, 90, e.Graphics); // начальная позиция
+			DrawState(_level.StartSkafff, 5, 90, e.Graphics); // начальная позиция
 			return;
 		// если решение найдено - показать текущее состояние
 		default:
-			DrawState(_solution?.CopyAt(_curState), 5, 90, e.Graphics);
+			DrawState(_solution.CopyAt(_curState), 5, 90, e.Graphics);
 			break;
 		}
 	}
@@ -180,17 +178,13 @@ public partial class Form1 : Form
 		picState.Refresh();
 
 		string[] recs = File.ReadAllLines(fileName, Encoding.Default);
-
-
-		var (startSkaffPos, level)	= Field.ReadTask(recs); // читаем задачу
-		_startSkafffPosition = startSkaffPos;
-		_level = level;
+		_level = Field.ReadTask(recs);
 
 		// TODO: пофиксить nullable
 		// ищем решение
 		var (m, solution) = methodFlag
-			? _level.IterativeDeepeningDepthFirstSearch(_startSkafffPosition)
-			: _level.DepthFirstSearch(_startSkafffPosition);
+			? _level.IterativeDeepeningDepthFirstSearch(_level.StartSkafff)
+			: _level.DepthFirstSearch(_level.StartSkafff);
 		_solution = solution;
 
 		_curState = solution.Count - 1; // назначаем отображаемое состояние
