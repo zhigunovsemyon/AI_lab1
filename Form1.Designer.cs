@@ -42,6 +42,7 @@
 		// 
 		// picState
 		// 
+		picState.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
 		picState.BackColor = System.Drawing.Color.White;
 		picState.Location = new System.Drawing.Point(14, 121);
 		picState.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
@@ -79,6 +80,7 @@
 		// 
 		// txtResults
 		// 
+		txtResults.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
 		txtResults.BackColor = System.Drawing.Color.White;
 		txtResults.Location = new System.Drawing.Point(14, 2);
 		txtResults.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
@@ -91,6 +93,7 @@
 		// 
 		// comboSearchMethod
 		// 
+		comboSearchMethod.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
 		comboSearchMethod.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
 		comboSearchMethod.DropDownWidth = 400;
 		comboSearchMethod.Font = new System.Drawing.Font("Liberation Sans", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)204));
@@ -103,6 +106,7 @@
 		// 
 		// btnSolve
 		// 
+		btnSolve.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
 		btnSolve.BackColor = System.Drawing.Color.White;
 		btnSolve.Font = new System.Drawing.Font("Liberation Sans", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)204));
 		btnSolve.Location = new System.Drawing.Point(670, 61);
@@ -126,9 +130,10 @@
 		Controls.Add(label1);
 		Controls.Add(numericUpDown1);
 		Controls.Add(picState);
-		FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
+		FormBorderStyle = System.Windows.Forms.FormBorderStyle.Sizable;
 		Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
-		MaximizeBox = false;
+		MaximizeBox = true;
+		MinimumSize = new System.Drawing.Size(640, 420);
 		Text = "Лаб. 1";
 		Load += Form1_Load;
 		((System.ComponentModel.ISupportInitialize)picState).EndInit();

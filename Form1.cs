@@ -9,8 +9,9 @@ namespace AI_lab1;
 
 public partial class Form1 : Form
 {
-	private const int SquareWidth = 20;
 	private const float F = 0.707f;
+	private const float FieldPadding = 6f;
+
 
 	private static readonly Color SkaffColour = Color.Gray;
 	private static readonly Color TargetColour = Color.Yellow;
@@ -18,6 +19,13 @@ public partial class Form1 : Form
 	private static readonly Color SideColour = Color.Pink;
 
 	private Level? _level = null;
+
+	// текущие параметры отрисовки поля
+	private float _sceneWidth;   // ширина сцены в клетках
+	private float _sceneHeight;  // высота сцены в клетках
+	private float _squareWidth;  // размер клетки на экране
+	private float _fieldOffsetX; // отступ сцены от левого края области
+	private float _fieldOffsetY; // отступ сцены от верхнего края области
 
 	// описание доступного метода поиска
 	private sealed record SearchMethod (
@@ -49,19 +57,20 @@ public partial class Form1 : Form
 		=> [points[i1], points[i2], points[i3], points[i4]];
 
 	// партизанская отрисовка куба
-	private static void DrawMegaCube (int x0, int y0, Graphics g, Color CTop, Color CRemained)
+	private static void DrawMegaCube (float x0, float y0, float squareWidth,
+		Graphics g, Color CTop, Color CRemained)
 	{
 		PointF[] points = new PointF[8];
 
 		// вычисляем, как должны располагаться нижние 4 вершины на 2D устройстве
 		points[0] = new PointF(x0, y0);
-		points[1] = new PointF((x0 + SquareWidth), y0);
-		points[2] = new PointF(x0 + F * SquareWidth, y0 + F * SquareWidth);
-		points[3] = new PointF(points[2].X + SquareWidth, points[2].Y);
+		points[1] = new PointF(x0 + squareWidth, y0);
+		points[2] = new PointF(x0 + F * squareWidth, y0 + F * squareWidth);
+		points[3] = new PointF(points[2].X + squareWidth, points[2].Y);
 
 		// вычисляем, как должны располагаться верхние 4 вершины на 2D устройстве
 		for (var i = 0; i < 4; i++) {
-			points[i + 4] = new PointF(points[i].X, points[i].Y - SquareWidth);
+			points[i + 4] = new PointF(points[i].X, points[i].Y - squareWidth);
 		}
 
 		// список видимых граней
@@ -73,15 +82,18 @@ public partial class Form1 : Form
 		];
 
 		// отрисовать грани как 4-угольники
-		Brush[] kist = [new SolidBrush(CRemained), new SolidBrush(CRemained), new SolidBrush(CTop)];
+		using var pen = new Pen(Color.Black);
+		using var sideBrush = new SolidBrush(CRemained);
+		using var topBrush = new SolidBrush(CTop);
+		Brush[] kist = [sideBrush, sideBrush, topBrush];
 		for (var i = 0; i < polygons.Count; i++) {
 			g.FillPolygon(kist[i], polygons[i]); // нарисовать 4-угольник
-			g.DrawPolygon(Pens.Black, polygons[i]); // выделить границы (рёбра куба)
+			g.DrawPolygon(pen, polygons[i]); // выделить границы (рёбра куба)
 		}
 	}
 
 	// отрисовать шкаф
-	private static void DrawGameObject (MegaSkafff skafff, int x_top, int y_top, Graphics g)
+	private static void DrawGameObject (MegaSkafff skafff, float x_top, float y_top, float sqWidth, Graphics g)
 	{
 		// получить список клеток, занимаемых шкафом
 		var occupiedCells = skafff.GetCoords();
@@ -90,15 +102,16 @@ public partial class Form1 : Form
 			int j = occupiedCells[num + 1];
 
 			// координаты опорной вершины куба на 2D устройстве
-			int cur_x_top = (int)(x_top + (F * SquareWidth * i) + (j * SquareWidth));
-			int cur_y_top = (int)(y_top + F * (i * SquareWidth));
+			float cur_x_top = x_top + F * sqWidth * i + j * sqWidth;
+			float cur_y_top = y_top + F * sqWidth * i;
 
 			// рисуем куб
-			DrawMegaCube(cur_x_top, cur_y_top, g, SkaffColour, SkaffColour);
+			DrawMegaCube(cur_x_top, cur_y_top, sqWidth, g, SkaffColour, SkaffColour);
 
 			// если ориентация не "лежачая", сверху ещё куб, располагается выше на sq_width, чем нижний
 			if (skafff.orient != ObjOrient.Lying) {
-				DrawMegaCube(cur_x_top, cur_y_top - SquareWidth, g, SkaffColour, SkaffColour);
+				DrawMegaCube(cur_x_top, cur_y_top - sqWidth, sqWidth,
+					g, SkaffColour, SkaffColour);
 			}
 		}
 	}
@@ -109,14 +122,40 @@ public partial class Form1 : Form
 			? UsualColour
 			: TargetColour;
 
-	// отрисовка состояния
-	private void DrawState (MegaSkafff skafff, int x_top, int y_top, Graphics g)
+	// пересчитать размер сцены, размер клетки и отступы под текущую область отрисовки
+	private void UpdateFieldLayout ()
 	{
 		if (_level is null) {
 			return;
 		}
-		// рисуем клетки игрового поля
+
 		var (nrows, ncols) = _level.FieldSize;
+
+		/* размеры всей сцены в клетках: по ширине — ncols + F*nrows,
+		* по высоте — F*nrows плюс 3 клетки сверху под объёмный шкаф */
+		_sceneWidth = ncols + F * nrows;
+		_sceneHeight = F * nrows + 3f;
+
+		float availWidth = Math.Max(1f, picState.ClientSize.Width - 2f * FieldPadding);
+		float availHeight = Math.Max(1f, picState.ClientSize.Height - 2f * FieldPadding);
+
+		// размер клетки подбираем так, чтобы сцена целиком вписалась в область
+		_squareWidth = Math.Min(availWidth / _sceneWidth, availHeight / _sceneHeight);
+
+		// центрируем сцену по горизонтали и вертикали
+		_fieldOffsetX = FieldPadding + (availWidth - _sceneWidth * _squareWidth) / 2f;
+		_fieldOffsetY = FieldPadding + (availHeight - _sceneHeight * _squareWidth) / 2f + 3f * _squareWidth;
+	}
+
+	private void DrawState (MegaSkafff skafff, Graphics g)
+	{
+		if (_level is null) {
+			return;
+		}
+
+		var (nrows, ncols) = _level.FieldSize;
+
+		// рисуем клетки игрового поля
 		for (int i = 0; i < nrows; i++) {
 			for (int j = ncols - 1; j >= 0; j--) {
 				var curCell = _level.CellAt(i, j);
@@ -126,16 +165,16 @@ public partial class Form1 : Form
 				}
 
 				// координаты опорной вершины куба на 2D устройстве
-				int cur_x_top = (int)(x_top + (F * SquareWidth * i) + (j * SquareWidth));
-				int cur_y_top = (int)(y_top + (F * i * SquareWidth));
+				float cur_x_top = _fieldOffsetX + F * _squareWidth * i + j * _squareWidth;
+				float cur_y_top = _fieldOffsetY + F * _squareWidth * i;
 
-
-				DrawMegaCube(cur_x_top, cur_y_top, g, GetColor(curCell), SideColour);
+				DrawMegaCube(cur_x_top, cur_y_top, _squareWidth, g,
+					GetColor(curCell), SideColour);
 			}
 		}
 
 		// рисуем наш шкафчик
-		DrawGameObject(skafff, x_top, y_top - SquareWidth, g); // рисуем шкаф
+		DrawGameObject(skafff, _fieldOffsetX, _fieldOffsetY - _squareWidth, _squareWidth, g);
 	}
 
 	private void Form1_Load (object sender, EventArgs e)
@@ -151,6 +190,19 @@ public partial class Form1 : Form
 			comboSearchMethod.Items.Add(method.Title);
 		}
 		comboSearchMethod.SelectedIndex = 0;
+
+		// не позволяем окну стать больше рабочей области экрана,
+		// чтобы отрисовываемое поле не уходило за его пределы
+		MaximumSize = Screen.FromControl(this).WorkingArea.Size;
+
+		// при изменении размера области пересчитываем раскладку и перерисовываем поле
+		picState.Resize += picState_Resize;
+	}
+
+	private void picState_Resize (object? sender, EventArgs e)
+	{
+		UpdateFieldLayout();
+		picState.Invalidate();
 	}
 
 	// при перерисовке графического окна
@@ -163,12 +215,12 @@ public partial class Form1 : Form
 		// если решение не найдено
 		case -2:
 			ArgumentNullException.ThrowIfNull(_level);
-			DrawState(_level.StartSkafff, 5, 90, e.Graphics); // начальная позиция
+			DrawState(_level.StartSkafff, e.Graphics); // начальная позиция
 			return;
 		// если решение найдено - показать текущее состояние
 		default:
 			ArgumentNullException.ThrowIfNull(_solution);
-			DrawState(_solution.CopyAt(_curState), 5, 90, e.Graphics);
+			DrawState(_solution.CopyAt(_curState), e.Graphics);
 			break;
 		}
 	}
@@ -205,6 +257,7 @@ public partial class Form1 : Form
 
 		string[] recs = File.ReadAllLines(fileName, Encoding.Default);
 		_level = Level.ReadTask(recs);
+		UpdateFieldLayout();
 
 		// берём метод, выбранный в выпадающем списке
 		var method = SearchMethods[comboSearchMethod.SelectedIndex];
