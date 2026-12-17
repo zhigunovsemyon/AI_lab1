@@ -66,6 +66,16 @@ internal class StateList // СПИСОК СОСТОЯНИЙ
 		return solution;
 	}
 
+	// создание списка состояний из готового пути (в порядке финальное -> начальное)
+	public static StateList FromPath (IReadOnlyList<MegaSkafff> path)
+	{
+		var solution = new StateList();
+		foreach (var state in path) {
+			solution.AddToList(state, -1);
+		}
+		return solution;
+	}
+
 	// является ли список пустым?
 	public bool IsEmpty () => (_states.Count == 0);
 }

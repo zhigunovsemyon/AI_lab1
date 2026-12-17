@@ -38,6 +38,10 @@ public partial class Form1 : Form
 		new("Поиск в глубину", field => new DepthFirstSearch(field)),
 		new("Поиск в глубину с итеративным углублением",
 			field => new IterativeDeepeningDepthFirstSearch(field)),
+		new("A* (манхэттенская)",
+			field => new AStarSearch(field, new ManhattanHeuristic(field))),
+		new("A* (с суммой расстояний)",
+			field => new AStarSearch(field, new SumDistancesHeuristic(field))),
 	];
 
 	// текущее отображаемое состояние (-1 - ничего не нужно отображать)
@@ -46,11 +50,7 @@ public partial class Form1 : Form
 	// для хранения решения
 	private StateList? _solution = null;
 
-	public Form1 ()
-	{
-		InitializeComponent();
-	}
-
+	public Form1 () => InitializeComponent();
 
 	// выбрать 4 точки для построения 4-угольника
 	private static PointF[] Get4 (PointF[] points, int i1, int i2, int i3, int i4)

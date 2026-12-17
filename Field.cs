@@ -13,6 +13,9 @@ internal class Field
 
 	public int NumGoal => _numGoal;
 
+	// левая верхняя клетка целевой группы клеток
+	public (int Row, int Col) AimTopLeft => (_aimTopLeftI, _aimTopLeftJ);
+
 	public FieldType CellAt (int i, int j) => _cells[i, j];
 
 	private readonly int _numRows;
@@ -24,13 +27,19 @@ internal class Field
 	// число помеченных клеток
 	private readonly int _numGoal;
 
-	private Field (int numCols, int numRows, FieldType[,] cells, int numGoal, MegaSkafff startSkafffPos)
+	private readonly int _aimTopLeftI;
+	private readonly int _aimTopLeftJ;
+
+	private Field (int numCols, int numRows, FieldType[,] cells, int numGoal,
+		MegaSkafff startSkafffPos, int aimTopLeftI, int aimTopLeftJ)
 	{
 		_numCols = numCols;
 		_numRows = numRows;
 		_cells = cells;
 		_numGoal = numGoal;
 		StartSkafff = startSkafffPos;
+		_aimTopLeftI = aimTopLeftI;
+		_aimTopLeftJ = aimTopLeftJ;
 	}
 
 	// чтение самой задачи
@@ -40,6 +49,9 @@ internal class Field
 		var numCols = (recs[0].Length + 1) / 2;
 		var cells = new FieldType[numRows, numCols];
 		var numGoal = 0;
+		var aimTopLeftI = 0;
+		var aimTopLeftJ = 0;
+		var aimFound = false;
 
 		// для сбора данных о нахождении шкафа при чтении исходного состояния
 		List<int> skaffCells_i = [];
@@ -58,6 +70,11 @@ internal class Field
 				case "2":
 					cells[i, j] = FieldType.Aim;
 					numGoal++; // счётчик количества красных клеток
+					if (!aimFound) {
+						aimTopLeftI = i;
+						aimTopLeftJ = j;
+						aimFound = true;
+					}
 					break;
 				case "3":
 					cells[i, j] = FieldType.Usual;
@@ -78,12 +95,14 @@ internal class Field
 		}
 
 		var skafff = new MegaSkafff(skaffCells_i.Min(), skaffCells_j.Min(), orient);
-		var field = new Field(numCols, numRows, cells, numGoal, skafff);
+		var field = new Field(numCols, numRows, cells, numGoal, skafff,
+			aimTopLeftI, aimTopLeftJ);
 		return field;
 	}
 
 
-	private bool Outside(int i, int j) // находится ли позиция (i, j) за пределами поля?
+	// находится ли позиция (i, j) за пределами поля?
+	public bool Outside(int i, int j)
 	{
 		if (i < 0 || i >= _numRows || j < 0 || j >= _numCols) {
 			return true;
@@ -91,6 +110,10 @@ internal class Field
 
 		return false;
 	}
+
+	// является ли клетка (i, j) целевой?
+	public bool IsAim(int i, int j)
+		=> !Outside(i, j) && _cells[i, j] == FieldType.Aim;
 
 	// является ли расположение шкафа в области [i_min, i_max] x [j_min, j_max] недопустимым?
 	private bool BadPosition(int i_min, int i_max, int j_min, int j_max)
