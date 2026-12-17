@@ -18,7 +18,7 @@ public partial class Form1 : Form
 	private static readonly Color UsualColour = Color.Red;
 	private static readonly Color SideColour = Color.Pink;
 
-	private Level? _level = null;
+	private Field? _field = null;
 
 	// текущие параметры отрисовки поля
 	private float _sceneWidth;   // ширина сцены в клетках
@@ -30,14 +30,14 @@ public partial class Form1 : Form
 	// описание доступного метода поиска
 	private sealed record SearchMethod (
 		string Title,
-		Func<Level, MegaSkafff, (Meryalka, StateList?)> Run);
+		Func<Field, ISearchAlgorithm> Create);
 
 	// реестр методов поиска: чтобы добавить новый, достаточно дописать сюда строку
 	private static readonly SearchMethod[] SearchMethods =
 	[
-		new("Поиск в глубину", (level, startPos) => level.DepthFirstSearch(startPos)),
+		new("Поиск в глубину", field => new DepthFirstSearch(field)),
 		new("Поиск в глубину с итеративным углублением",
-			(level, startPos) => level.IterativeDeepeningDepthFirstSearch(startPos)),
+			field => new IterativeDeepeningDepthFirstSearch(field)),
 	];
 
 	// текущее отображаемое состояние (-1 - ничего не нужно отображать)
@@ -125,11 +125,11 @@ public partial class Form1 : Form
 	// пересчитать размер сцены, размер клетки и отступы под текущую область отрисовки
 	private void UpdateFieldLayout ()
 	{
-		if (_level is null) {
+		if (_field is null) {
 			return;
 		}
 
-		var (nrows, ncols) = _level.FieldSize;
+		var (nrows, ncols) = _field.FieldSize;
 
 		/* размеры всей сцены в клетках: по ширине — ncols + F*nrows,
 		* по высоте — F*nrows плюс 3 клетки сверху под объёмный шкаф */
@@ -149,16 +149,16 @@ public partial class Form1 : Form
 
 	private void DrawState (MegaSkafff skafff, Graphics g)
 	{
-		if (_level is null) {
+		if (_field is null) {
 			return;
 		}
 
-		var (nrows, ncols) = _level.FieldSize;
+		var (nrows, ncols) = _field.FieldSize;
 
 		// рисуем клетки игрового поля
 		for (int i = 0; i < nrows; i++) {
 			for (int j = ncols - 1; j >= 0; j--) {
-				var curCell = _level.CellAt(i, j);
+				var curCell = _field.CellAt(i, j);
 
 				if (curCell is FieldType.Forbidden) {
 					continue;
@@ -214,8 +214,8 @@ public partial class Form1 : Form
 			return;
 		// если решение не найдено
 		case -2:
-			ArgumentNullException.ThrowIfNull(_level);
-			DrawState(_level.StartSkafff, e.Graphics); // начальная позиция
+			ArgumentNullException.ThrowIfNull(_field);
+			DrawState(_field.StartSkafff, e.Graphics); // начальная позиция
 			return;
 		// если решение найдено - показать текущее состояние
 		default:
@@ -256,14 +256,16 @@ public partial class Form1 : Form
 		picState.Refresh();
 
 		string[] recs = File.ReadAllLines(fileName, Encoding.Default);
-		_level = Level.ReadTask(recs);
+		_field = Field.ReadTask(recs);
 		UpdateFieldLayout();
 
-		// берём метод, выбранный в выпадающем списке
+		// берём метод, выбранный в выпадающем списке,
+		// и внедряем в него текущее поле
 		var method = SearchMethods[comboSearchMethod.SelectedIndex];
+		var algorithm = method.Create(_field);
 
 		// ищем решение
-		var (m, solution) = method.Run(_level, _level.StartSkafff);
+		var (m, solution) = algorithm.Search();
 		_solution = solution;
 
 		txtResults.Text = method.Title;
