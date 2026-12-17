@@ -26,16 +26,18 @@ internal class SumDistancesHeuristic (Field field) : IHeuristic
 		return sumDist / 6;
 	}
 
+	private bool IsAim(int i, int j) => _field.CellAt(i, j) is FieldType.Aim;
+
 	private int DistToNearestAim (int iFrom, int jFrom)
 	{
 		var (aimI, aimJ) = _field.AimTopLeft;
 		int maxAimI = aimI;
 		int maxAimJ = aimJ;
 
-		if (_field.IsAim(aimI + 1, aimJ)) {
+		if (IsAim(aimI + 1, aimJ)) {
 			maxAimI++;
 		}
-		if (_field.IsAim(aimI, aimJ + 1)) {
+		if (IsAim(aimI, aimJ + 1)) {
 			maxAimJ++;
 		}
 
