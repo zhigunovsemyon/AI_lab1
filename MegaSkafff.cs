@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 
 namespace AI_lab1;
 
@@ -51,7 +52,7 @@ internal class MegaSkafff (int iLeftTop, int jLeftTop, ObjOrient orient)
 			MoveDirection.Left => Move(0, -2, ObjOrient.Lying),
 			MoveDirection.Backward => Move(-2, 0, orient),
 			MoveDirection.Forward => Move(2, 0, orient),
-			_ => throw new NotImplementedException("Invalid MoveDirection")
+			_ => throw new InvalidEnumArgumentException("Invalid MoveDirection")
 		};
 
 	// ход из лежачей ориентации
@@ -62,7 +63,7 @@ internal class MegaSkafff (int iLeftTop, int jLeftTop, ObjOrient orient)
 			MoveDirection.Left => Move(0, -1, ObjOrient.ForwardToBehind),
 			MoveDirection.Backward => Move(-1, 0, ObjOrient.LeftToRight),
 			MoveDirection.Forward => Move(2, 0, ObjOrient.LeftToRight),
-			_ => throw new NotImplementedException("Invalid MoveDirection")
+			_ => throw new InvalidEnumArgumentException("Invalid MoveDirection")
 		};
 
 	public MegaSkafff MakeMoved (MoveDirection direction)
@@ -71,7 +72,7 @@ internal class MegaSkafff (int iLeftTop, int jLeftTop, ObjOrient orient)
 			ObjOrient.ForwardToBehind => MoveFromForwardOrnt(direction),
 			ObjOrient.LeftToRight => MoveFromLeftOrient(direction),
 			ObjOrient.Lying => MoveFromSquare(direction),
-			_ => throw new NotImplementedException("Invalid MoveDirection")
+			_ => throw new InvalidEnumArgumentException("Invalid MoveDirection")
 		};
 
 	public List <int> GetCoords() // получить список клеток, занимаемых шкафом
