@@ -61,7 +61,7 @@ public partial class Form1 : Form
 
 		// вычисляем, как должны располагаться верхние 4 вершины на 2D устройстве
 		for (var i = 0; i < 4; i++) {
-			points[i + 4] = new PointF(points[i].X, points[i].Y - (float)SquareWidth);
+			points[i + 4] = new PointF(points[i].X, points[i].Y - SquareWidth);
 		}
 
 		// список видимых граней
@@ -112,6 +112,9 @@ public partial class Form1 : Form
 	// отрисовка состояния
 	private void DrawState (MegaSkafff skafff, int x_top, int y_top, Graphics g)
 	{
+		if (_level is null) {
+			return;
+		}
 		// рисуем клетки игрового поля
 		var (nrows, ncols) = _level.FieldSize;
 		for (int i = 0; i < nrows; i++) {
@@ -175,13 +178,12 @@ public partial class Form1 : Form
 		picState.Refresh(); // показываем текущее состояние
 
 		// переходим к следующему состоянию
-		if (_curState == -2) {
+		if (_solution is null) {
 			return;
 		}
 
 		_curState--;
 
-		// TODO: пофиксить nullable
 		// если следующего нет - к начальному
 		if (_curState == -1) {
 			_curState = _solution.Count - 1;
@@ -207,7 +209,6 @@ public partial class Form1 : Form
 		// берём метод, выбранный в выпадающем списке
 		var method = SearchMethods[comboSearchMethod.SelectedIndex];
 
-		// TODO: пофиксить nullable
 		// ищем решение
 		var (m, solution) = method.Run(_level, _level.StartSkafff);
 		_solution = solution;
@@ -224,10 +225,11 @@ public partial class Form1 : Form
 			picState.Refresh();
 			return;
 		}
+
 		_curState = solution.Count - 1; // назначаем отображаемое состояние
 		picState.Refresh();
 		txtResults.Text += ", ходов: " + (solution.Count - 1) + Environment.NewLine;
-		txtResults.Text += "Результаты измерений: " + m.ToString();
+		txtResults.Text += $"Результаты измерений: {m}";
 
 	}
 
