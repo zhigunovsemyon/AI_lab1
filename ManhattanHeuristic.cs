@@ -8,7 +8,7 @@ internal class ManhattanHeuristic (Field field) : IHeuristic
 	public int Estimate (MegaSkafff pos)
 	{
 		var (aimI, aimJ) = _field.AimTopLeft;
-		var manhDist = HeuristicMath.ManhattanDistance(pos.i_left_top, pos.j_left_top, aimI, aimJ);
+		var manhDist = HeuristicMath.ManhattanDistance(pos.LeftTopI, pos.LeftTopJ, aimI, aimJ);
 		return manhDist / 2;
 	}
 }
