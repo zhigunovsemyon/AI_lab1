@@ -109,7 +109,7 @@ public partial class Form1 : Form
 			DrawMegaCube(cur_x_top, cur_y_top, sqWidth, g, SkaffColour, SkaffColour);
 
 			// если ориентация не "лежачая", сверху ещё куб, располагается выше на sq_width, чем нижний
-			if (skafff.orient != ObjOrient.Lying) {
+			if (skafff.Orient != ObjOrient.Lying) {
 				DrawMegaCube(cur_x_top, cur_y_top - sqWidth, sqWidth,
 					g, SkaffColour, SkaffColour);
 			}
