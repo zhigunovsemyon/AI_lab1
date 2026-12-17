@@ -19,12 +19,24 @@ public partial class Form1 : Form
 
 	private Level? _level = null;
 
-	// TODO: возможно заменить енумом
+	// описание доступного метода поиска
+	private sealed record SearchMethod (
+		string Title,
+		Func<Level, MegaSkafff, (Meryalka, StateList?)> Run);
+
+	// реестр методов поиска: чтобы добавить новый, достаточно дописать сюда строку
+	private static readonly SearchMethod[] SearchMethods =
+	[
+		new("Поиск в глубину", (level, startPos) => level.DepthFirstSearch(startPos)),
+		new("Поиск в глубину с итеративным углублением",
+			(level, startPos) => level.IterativeDeepeningDepthFirstSearch(startPos)),
+	];
+
 	// текущее отображаемое состояние (-1 - ничего не нужно отображать)
 	private int _curState = -1;
 
 	// для хранения решения
-	private StateList? _solution = new StateList();
+	private StateList? _solution = null;
 
 	public Form1 ()
 	{
@@ -130,6 +142,12 @@ public partial class Form1 : Form
 
 		numericUpDown1.Maximum = Directory.GetFiles(Application.StartupPath,
 			"*.txt").Length - 1;
+
+		comboSearchMethod.Items.Clear();
+		foreach (var method in SearchMethods) {
+			comboSearchMethod.Items.Add(method.Title);
+		}
+		comboSearchMethod.SelectedIndex = 0;
 	}
 
 	// при перерисовке графического окна
@@ -171,10 +189,13 @@ public partial class Form1 : Form
 	}
 
 	/// <summary>  Вызов функции поиска </summary>
-	/// <param name="methodFlag">true для IDDFS, false для DFS</param>
 	/// <exception cref="ArgumentNullException"></exception>
-	private void OnSolve (bool methodFlag)
+	private void OnSolve ()
 	{
+		if (comboSearchMethod.SelectedIndex < 0) {
+			return;
+		}
+
 		string fileName = "level" + ((int)numericUpDown1.Value).ToString() + ".txt";
 
 		_curState = -1;
@@ -183,14 +204,15 @@ public partial class Form1 : Form
 		string[] recs = File.ReadAllLines(fileName, Encoding.Default);
 		_level = Level.ReadTask(recs);
 
+		// берём метод, выбранный в выпадающем списке
+		var method = SearchMethods[comboSearchMethod.SelectedIndex];
+
 		// TODO: пофиксить nullable
 		// ищем решение
-		var (m, solution) = methodFlag
-			? _level.IterativeDeepeningDepthFirstSearch(_level.StartSkafff)
-			: _level.DepthFirstSearch(_level.StartSkafff);
+		var (m, solution) = method.Run(_level, _level.StartSkafff);
 		_solution = solution;
 
-		txtResults.Text = "Поиск в глубину" + (methodFlag ? " с итеративным углублением" : "");
+		txtResults.Text = method.Title;
 
 		// запускаем таймер
 		timer1.Enabled = true;
@@ -209,7 +231,5 @@ public partial class Form1 : Form
 
 	}
 
-	private void btnDFS_Click (object sender, EventArgs e) => OnSolve(false);
-
-	private void buttonIDDFS_Click (object sender, EventArgs e) => OnSolve(true);
+	private void btnSolve_Click (object sender, EventArgs e) => OnSolve();
 }

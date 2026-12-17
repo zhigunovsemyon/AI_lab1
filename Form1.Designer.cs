@@ -34,8 +34,8 @@
 		label1 = new System.Windows.Forms.Label();
 		timer1 = new System.Windows.Forms.Timer(components);
 		txtResults = new System.Windows.Forms.TextBox();
-		btnDFS = new System.Windows.Forms.Button();
-		buttonIDDFS = new System.Windows.Forms.Button();
+		comboSearchMethod = new System.Windows.Forms.ComboBox();
+		btnSolve = new System.Windows.Forms.Button();
 		((System.ComponentModel.ISupportInitialize)picState).BeginInit();
 		((System.ComponentModel.ISupportInitialize)numericUpDown1).BeginInit();
 		SuspendLayout();
@@ -89,31 +89,30 @@
 		txtResults.Size = new System.Drawing.Size(745, 53);
 		txtResults.TabIndex = 9;
 		// 
-		// btnDFS
+		// comboSearchMethod
 		// 
-		btnDFS.BackColor = System.Drawing.Color.White;
-		btnDFS.Font = new System.Drawing.Font("Liberation Sans", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)204));
-		btnDFS.Location = new System.Drawing.Point(380, 61);
-		btnDFS.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
-		btnDFS.Name = "btnDFS";
-		btnDFS.Size = new System.Drawing.Size(160, 47);
-		btnDFS.TabIndex = 10;
-		btnDFS.Text = "Поиск в глубину";
-		btnDFS.UseVisualStyleBackColor = false;
-		btnDFS.Click += btnDFS_Click;
+		comboSearchMethod.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+		comboSearchMethod.DropDownWidth = 400;
+		comboSearchMethod.Font = new System.Drawing.Font("Liberation Sans", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)204));
+		comboSearchMethod.FormattingEnabled = true;
+		comboSearchMethod.Location = new System.Drawing.Point(380, 72);
+		comboSearchMethod.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+		comboSearchMethod.Name = "comboSearchMethod";
+		comboSearchMethod.Size = new System.Drawing.Size(280, 25);
+		comboSearchMethod.TabIndex = 10;
 		// 
-		// buttonIDDFS
+		// btnSolve
 		// 
-		buttonIDDFS.BackColor = System.Drawing.Color.White;
-		buttonIDDFS.Font = new System.Drawing.Font("Liberation Sans", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)204));
-		buttonIDDFS.Location = new System.Drawing.Point(548, 61);
-		buttonIDDFS.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
-		buttonIDDFS.Name = "buttonIDDFS";
-		buttonIDDFS.Size = new System.Drawing.Size(211, 47);
-		buttonIDDFS.TabIndex = 11;
-		buttonIDDFS.Text = "Поиск в глубину с итеративным углублением";
-		buttonIDDFS.UseVisualStyleBackColor = false;
-		buttonIDDFS.Click += buttonIDDFS_Click;
+		btnSolve.BackColor = System.Drawing.Color.White;
+		btnSolve.Font = new System.Drawing.Font("Liberation Sans", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)204));
+		btnSolve.Location = new System.Drawing.Point(670, 61);
+		btnSolve.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+		btnSolve.Name = "btnSolve";
+		btnSolve.Size = new System.Drawing.Size(90, 47);
+		btnSolve.TabIndex = 11;
+		btnSolve.Text = "Найти";
+		btnSolve.UseVisualStyleBackColor = false;
+		btnSolve.Click += btnSolve_Click;
 		// 
 		// Form1
 		// 
@@ -121,8 +120,8 @@
 		AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
 		BackColor = System.Drawing.Color.White;
 		ClientSize = new System.Drawing.Size(774, 666);
-		Controls.Add(buttonIDDFS);
-		Controls.Add(btnDFS);
+		Controls.Add(btnSolve);
+		Controls.Add(comboSearchMethod);
 		Controls.Add(txtResults);
 		Controls.Add(label1);
 		Controls.Add(numericUpDown1);
@@ -138,7 +137,7 @@
 		PerformLayout();
 	}
 
-	private System.Windows.Forms.Button buttonIDDFS;
+	private System.Windows.Forms.ComboBox comboSearchMethod;
 
 	#endregion
 
@@ -147,7 +146,7 @@
         private System.Windows.Forms.Label label1;
 	private System.Windows.Forms.Timer timer1;
         private System.Windows.Forms.TextBox txtResults;
-        private System.Windows.Forms.Button btnDFS;
+        private System.Windows.Forms.Button btnSolve;
     }
 }
 
