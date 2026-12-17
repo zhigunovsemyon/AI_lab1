@@ -16,7 +16,11 @@ internal class Field
 	// левая верхняя клетка целевой группы клеток
 	public (int Row, int Col) AimTopLeft => (_aimTopLeftI, _aimTopLeftJ);
 
-	public FieldType CellAt (int i, int j) => _cells[i, j];
+	public FieldType CellAt (int i, int j)
+		=>(Outside(i, j))
+			? FieldType.Forbidden
+			: _cells[i, j];
+
 
 	private readonly int _numRows;
 	private readonly int _numCols;
@@ -102,7 +106,7 @@ internal class Field
 
 
 	// находится ли позиция (i, j) за пределами поля?
-	public bool Outside(int i, int j)
+	private bool Outside(int i, int j)
 	{
 		if (i < 0 || i >= _numRows || j < 0 || j >= _numCols) {
 			return true;
@@ -111,21 +115,14 @@ internal class Field
 		return false;
 	}
 
-	// является ли клетка (i, j) целевой?
-	public bool IsAim(int i, int j)
-		=> !Outside(i, j) && _cells[i, j] == FieldType.Aim;
 
 	// является ли расположение шкафа в области [i_min, i_max] x [j_min, j_max] недопустимым?
 	private bool BadPosition(int i_min, int i_max, int j_min, int j_max)
 	{
 		for (int i = i_min; i <= i_max; i++) {
 			for (int j = j_min; j <= j_max; j++) {
-				if (Outside(i, j) == true) {
-					return true; // запрещён выход за игровое поле
-				}
-
 				// запрещена постановка в пропасть
-				if (_cells[i, j] == FieldType.Forbidden) {
+				if (CellAt(i, j) is FieldType.Forbidden) {
 					return true;
 				}
 			}
@@ -136,20 +133,20 @@ internal class Field
 	// является ли расположение gobject недопустимым для шкафа?
 	public bool BadPosition(MegaSkafff gobject)
 	{
-		switch (gobject.orient) {
+		switch (gobject.Orient) {
 		// ориентация "слева направо": i фиксирован, j - 2 значения
 		case ObjOrient.LeftToRight:
-			return BadPosition(gobject.i_left_top, gobject.i_left_top,
-				gobject.j_left_top, gobject.j_left_top + 1);
+			return BadPosition(gobject.LeftTopI, gobject.LeftTopI,
+				gobject.LeftTopJ, gobject.LeftTopJ + 1);
 		// ориентация "вперёд-назад": j фиксирован, i - 2 значения
 		case ObjOrient.ForwardToBehind:
-			return BadPosition(gobject.i_left_top, gobject.i_left_top + 1,
-				gobject.j_left_top, gobject.j_left_top);
+			return BadPosition(gobject.LeftTopI, gobject.LeftTopI + 1,
+				gobject.LeftTopJ, gobject.LeftTopJ);
 		// лежачая ориентация: i - 2 значения, j - 2 значения
 		case ObjOrient.Lying:
 		default:
-			return BadPosition(gobject.i_left_top, gobject.i_left_top + 1,
-				gobject.j_left_top, gobject.j_left_top + 1);
+			return BadPosition(gobject.LeftTopI, gobject.LeftTopI + 1,
+				gobject.LeftTopJ, gobject.LeftTopJ + 1);
 		}
 	}
 
@@ -178,20 +175,20 @@ internal class Field
 	// является ли расположение gobject целевым для шкафа?
 	public bool FinalPosition(MegaSkafff gobject)
 	{
-		switch (gobject.orient) {
+		switch (gobject.Orient) {
 		// ориентация "слева направо": i фиксирован, j - 2 значения
 		case ObjOrient.LeftToRight:
-			return FinalPosition(gobject.i_left_top, gobject.i_left_top,
-				gobject.j_left_top, gobject.j_left_top + 1);
+			return FinalPosition(gobject.LeftTopI, gobject.LeftTopI,
+				gobject.LeftTopJ, gobject.LeftTopJ + 1);
 		// ориентация "вперёд-назад": j фиксирован, i - 2 значения
 		case ObjOrient.ForwardToBehind:
-			return FinalPosition(gobject.i_left_top, gobject.i_left_top + 1,
-				gobject.j_left_top, gobject.j_left_top);
+			return FinalPosition(gobject.LeftTopI, gobject.LeftTopI + 1,
+				gobject.LeftTopJ, gobject.LeftTopJ);
 		// лежачая ориентация: i - 2 значения, j - 2 значения
 		case ObjOrient.Lying:
 		default:
-			return FinalPosition(gobject.i_left_top, gobject.i_left_top + 1,
-				gobject.j_left_top, gobject.j_left_top + 1);
+			return FinalPosition(gobject.LeftTopI, gobject.LeftTopI + 1,
+				gobject.LeftTopJ, gobject.LeftTopJ + 1);
 		}
 	}
 }
