@@ -173,8 +173,59 @@ internal class Level
 	// неинформированный поиск
 	public (Meryalka, StateList?) DepthFirstSearch (MegaSkafff initial)
 	{
+		// множества открытых и закрытых вершин
+		var opened = new StateList();
+		var closed = new StateList();
+
+		opened.InitList(initial);
+
 		var m = new Meryalka();
-		return (m,DepthLimitedSearch(m, initial, int.MaxValue));
+
+		// пока список открытых вершин не опустел
+		while (!opened.IsEmpty()) {
+			// прочитать и удалить один элемент из списка открытых вершин
+			PointedState? ps = opened.Extract();
+			ArgumentNullException.ThrowIfNull(ps);
+
+			// если этот элемент - финальное состояние, решение найдено
+			if (FinalPosition(ps.State)) {
+				m.EndO = opened.Count;
+				return (m, StateList.GetFinalPath(closed, ps));
+			}
+
+			// добавить проверенное состояние в список закрытых
+			closed.AddToList(ps.State, ps.Pointer);
+
+			// порождение новых состояний - пытаемся сделать всевозможные ходы из данного состояния
+			foreach (var direction in Enum.GetValues<MoveDirection>()) {
+				var temp = ps.State.MakeMoved(direction);
+
+				// если ход в направлении direction был не допустимым
+				if (BadPosition(temp)) {
+					continue;
+				}
+
+				// есть ли вершина в списке закрытых?
+				if (closed.FindState(temp)) {
+					continue;
+				}
+
+				// есть ли вершина в списке открытых?
+				if (opened.FindState(temp)) {
+					continue;
+				}
+
+				/* в список открытых вершин помещаются вершины,
+				* которых нет в списках открытых и закрытых вершин */
+				int prev = closed.Count - 1;
+				opened.AddToList(temp, prev);
+			}
+
+			// обновление мерялки
+			m.Update(opened.Count, closed.Count);
+		}
+
+		return (m, null); // если решение не найдено
 	}
 
 
@@ -192,7 +243,7 @@ internal class Level
 		return (m ,null);
 	}
 
-	public StateList? DepthLimitedSearch (Meryalka m, MegaSkafff initial, int limit)
+	private StateList? DepthLimitedSearch (Meryalka m, MegaSkafff initial, int limit)
 	{
 		if (_numGoal is not 2 and not 4) {
 			return null;
@@ -200,9 +251,7 @@ internal class Level
 
 		var opened = new DepthLimitedStateList();
 		var closed = new StateList();
-		/* без ограничения глубины повторно раскрывать вершины не нужно,
-		* поэтому улучшаем глубину только при поиске с лимитом */
-		var depths = new DepthIndex(limit != int.MaxValue);
+		var depths = new DepthIndex();
 
 		opened.InitList(initial);
 		depths.TryImprove(initial.GetCopy(), 0);
@@ -294,7 +343,7 @@ internal class Level
 	}
 
 	// для каждого встреченного состояния хранит наименьшую известную глубину
-	private class DepthIndex (bool allowReexpand)
+	private class DepthIndex
 	{
 		private readonly List<MegaSkafff> _states = [];
 
@@ -323,7 +372,7 @@ internal class Level
 				}
 
 				// уже известна на такой же/меньшей глубине
-				if (!allowReexpand || (_depths[index] <= depth)) {
+				if (_depths[index] <= depth) {
 					return false;
 				}
 
